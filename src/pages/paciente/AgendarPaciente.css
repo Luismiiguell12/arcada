@@ -1,0 +1,77 @@
+.ag-passo {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  margin-right: 6px;
+  border-radius: 50%;
+  background: var(--filme);
+  color: #fff;
+  font-size: var(--t-xs);
+  vertical-align: 1px;
+}
+
+.ag-opcoes { display: grid; gap: var(--e2); grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); }
+
+.ag-opcao,
+.ag-dia,
+.ag-hora {
+  position: relative;
+  border: 1px solid var(--linha);
+  border-radius: var(--raio-md);
+  background: var(--branco);
+  cursor: pointer;
+}
+.ag-opcao input,
+.ag-dia input,
+.ag-hora input { position: absolute; opacity: 0; pointer-events: none; }
+.ag-opcao:has(input:focus-visible),
+.ag-dia:has(input:focus-visible),
+.ag-hora:has(input:focus-visible) { box-shadow: var(--foco); }
+
+.ag-opcao {
+  display: flex;
+  flex-direction: column;
+  padding: var(--e3) var(--e4);
+  min-height: 60px;
+}
+.ag-opcao strong { font-size: var(--t-sm); }
+.ag-opcao span { font-size: var(--t-xs); color: var(--texto-suave); }
+
+.ag-opcao--ativa,
+.ag-dia--ativo { border-color: var(--filme); box-shadow: inset 0 0 0 1px var(--filme); background: #f3f7fa; }
+
+.ag-dias { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: var(--e2); }
+.ag-dia {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: var(--e2) 2px;
+  min-height: 72px;
+  line-height: 1.3;
+}
+.ag-dia-nome { font-size: var(--t-xs); text-transform: uppercase; letter-spacing: 0.05em; color: var(--texto-suave); }
+.ag-dia strong { font-size: var(--t-sm); }
+.ag-dia-qtd { font-size: 0.6875rem; color: var(--menta-texto); font-weight: 600; }
+.ag-dia--cheio { cursor: not-allowed; opacity: 0.55; }
+.ag-dia--cheio .ag-dia-qtd { color: var(--texto-suave); }
+
+.ag-horas { display: grid; grid-template-columns: repeat(auto-fill, minmax(76px, 1fr)); gap: var(--e2); }
+.ag-hora {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: var(--alvo);
+  font-weight: 600;
+  font-size: var(--t-sm);
+  font-variant-numeric: tabular-nums;
+}
+.ag-hora--ativa { background: var(--filme); border-color: var(--filme); color: #fff; }
+
+.ag-form { display: flex; flex-direction: column; gap: var(--e4); }
+
+@media (max-width: 420px) {
+  .ag-dias { gap: 4px; }
+  .ag-dia-qtd { font-size: 0.625rem; }
+}

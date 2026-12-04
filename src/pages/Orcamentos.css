@@ -1,0 +1,20 @@
+.orc-filtros { margin-bottom: var(--e4); }
+.orc-filtro-qtd { color: var(--texto-suave); font-weight: 400; margin-left: 2px; }
+
+.orc-link, .orc-paciente {
+  font-weight: 600;
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--alvo);
+}
+.orc-link:hover, .orc-paciente:hover { text-decoration: underline; }
+.orc-paciente { min-height: 0; }
+.orc-data { display: block; }
+.orc-etapa { display: flex; flex-wrap: wrap; gap: 6px; }
+.orc-total { font-weight: 600; }
+
+@media (max-width: 720px) {
+  .orc-tabela td:first-child { grid-column: 1 / -1; }
+  .orc-link { min-height: 0; }
+}

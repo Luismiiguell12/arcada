@@ -1,0 +1,28 @@
+.painel-consulta {
+  display: flex;
+  flex-direction: column;
+  gap: var(--e5);
+}
+
+.pc-resumo { display: flex; flex-direction: column; gap: var(--e3); }
+.pc-linha { display: flex; align-items: center; gap: var(--e3); font-size: var(--t-sm); }
+.pc-linha svg { color: var(--texto-suave); flex-shrink: 0; }
+.pc-rotulo { color: var(--texto-suave); width: 18px; overflow: visible; white-space: nowrap; margin-right: 34px; }
+.pc-obs { padding-top: var(--e2); border-top: 1px solid var(--linha); color: var(--texto-suave); }
+
+.pc-subtitulo {
+  font-size: var(--t-xs);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--texto-suave);
+  margin-bottom: var(--e2);
+}
+
+.pc-acoes {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: var(--e2);
+}
+.pc-acoes .botao:last-child { grid-column: 1 / -1; }
+.pc-acoes .botao[aria-pressed='true'] { opacity: 1; background: var(--cinza-fundo); border-color: var(--linha-forte); border-style: dashed; color: var(--grafite); }
+.pc-acoes .botao[aria-pressed='true']::before { content: 'Atual: '; font-weight: 400; }

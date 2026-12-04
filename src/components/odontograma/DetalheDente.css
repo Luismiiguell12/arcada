@@ -1,0 +1,71 @@
+.detalhe-dente {
+  display: flex;
+  flex-direction: column;
+  gap: var(--e4);
+}
+
+.dd-cabecalho {
+  display: flex;
+  align-items: center;
+  gap: var(--e3);
+}
+
+.dd-fechar { margin-left: auto; }
+
+.dd-numero {
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 48px;
+  height: 48px;
+  border-radius: var(--raio-md);
+  font-weight: 700;
+  font-size: var(--t-lg);
+  background: var(--cinza-fundo);
+  border: 1.5px solid var(--linha-forte);
+}
+.dd-numero.dente--restaurado { background: var(--dente-restaurado); border-color: #9fbccd; color: var(--filme); }
+.dd-numero.dente--canal { background: var(--dente-canal); border-color: var(--dente-canal); color: #fff; }
+.dd-numero.dente--a_fazer { background: var(--dente-afazer); border: 2px solid var(--gengiva); color: var(--gengiva-texto); }
+.dd-numero.dente--ausente { background: transparent; border-style: dashed; color: var(--texto-suave); }
+
+.dd-atual {
+  padding: var(--e3) var(--e4);
+  border-radius: var(--raio-md);
+  background: var(--esmalte);
+  font-size: var(--t-sm);
+}
+.dd-atual p { color: var(--texto-suave); margin-top: 2px; }
+
+.dd-form { display: flex; flex-direction: column; gap: var(--e4); }
+
+.dd-estados {
+  border: 0;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: var(--e2);
+}
+.dd-estados legend { font-size: var(--t-sm); font-weight: 500; margin-bottom: 6px; padding: 0; }
+
+.dd-estado {
+  display: flex;
+  align-items: center;
+  gap: var(--e2);
+  min-height: var(--alvo);
+  padding: 0 var(--e3);
+  border: 1px solid var(--linha);
+  border-radius: var(--raio-sm);
+  font-size: var(--t-sm);
+  cursor: pointer;
+}
+.dd-estado input { position: absolute; opacity: 0; pointer-events: none; }
+.dd-estado--ativo { border-color: var(--grafite); box-shadow: inset 0 0 0 1px var(--grafite); font-weight: 600; }
+.dd-estado:has(input:focus-visible) { box-shadow: var(--foco); }
+
+.dd-amostra { display: inline-block; width: 14px; flex-shrink: 0; }
+.dd-amostra .dente-coroa { height: 18px; border-radius: 4px 4px 6px 6px; }
+
+.dd-salvo { color: var(--menta-texto); font-weight: 600; }

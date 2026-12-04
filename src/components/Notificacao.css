@@ -1,0 +1,27 @@
+.notificacao-regiao {
+  position: fixed;
+  left: 50%;
+  bottom: var(--e5);
+  transform: translateX(-50%);
+  z-index: 100;
+  pointer-events: none;
+  width: max-content;
+  max-width: calc(100vw - 32px);
+}
+
+.notificacao {
+  display: flex;
+  align-items: center;
+  gap: var(--e2);
+  padding: var(--e3) var(--e4);
+  border-radius: var(--raio-md);
+  background: var(--grafite);
+  color: var(--esmalte);
+  font-size: var(--t-sm);
+  font-weight: 500;
+  box-shadow: 0 8px 24px rgb(14 34 48 / 0.25);
+}
+
+@media (max-width: 760px) {
+  .notificacao-regiao { bottom: calc(var(--altura-barra-inferior) + var(--e4)); }
+}

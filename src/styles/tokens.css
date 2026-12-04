@@ -1,0 +1,62 @@
+/* Tokens de design do Arcada */
+:root {
+  /* Cores da identidade */
+  --esmalte: #f4f6f3;
+  --grafite: #1d2a2e;
+  --gengiva: #b83e5c;
+  --gengiva-texto: #9b2c47;
+  --gengiva-fundo: #fbe9ee;
+  --menta: #d7ede4;
+  --menta-texto: #17463c;
+  --ambar: #fbebc7;
+  --ambar-texto: #6b4a0b;
+  --filme: #0e2230;
+  --filme-2: #1a3546;
+  --filme-texto: #e6eef3;
+  --filme-suave: #a9bfcc;
+
+  /* Odontograma */
+  --dente-restaurado: #cfe0ea;
+  --dente-canal: #6b4fa0;
+  --dente-afazer: #f7dde3;
+
+  /* Neutros */
+  --branco: #ffffff;
+  --texto: var(--grafite);
+  --texto-suave: #55656a;
+  --linha: #dde3df;
+  --linha-forte: #c3ccc7;
+  --cinza-fundo: #eceff0;
+  --cinza-texto: #5d6a6e;
+
+  /* Forma */
+  --raio-superficie: 20px;
+  --raio-md: 14px;
+  --raio-sm: 10px;
+  --raio-pilula: 999px;
+
+  /* Espaço */
+  --e1: 4px;
+  --e2: 8px;
+  --e3: 12px;
+  --e4: 16px;
+  --e5: 24px;
+  --e6: 32px;
+  --e7: 48px;
+
+  /* Tipografia */
+  --fonte: 'Schibsted Grotesk', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --t-xs: 0.75rem;
+  --t-sm: 0.875rem;
+  --t-md: 1rem;
+  --t-lg: 1.25rem;
+  --t-xl: 1.625rem;
+  --t-2xl: 2.125rem;
+
+  --alvo: 44px;
+  --foco: 0 0 0 3px var(--esmalte), 0 0 0 5px var(--grafite);
+  --sombra: 0 1px 2px rgb(29 42 46 / 0.06), 0 4px 16px rgb(29 42 46 / 0.06);
+
+  --largura-max: 1280px;
+  --altura-barra-inferior: 64px;
+}

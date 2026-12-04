@@ -1,0 +1,16 @@
+.config-grade {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--e5);
+}
+.config-largo { grid-column: 1 / -1; }
+
+.config-lista { margin: 0; display: grid; gap: var(--e3); }
+.config-lista div { display: grid; grid-template-columns: 120px 1fr; gap: var(--e3); }
+.config-lista dt { color: var(--texto-suave); font-size: var(--t-sm); }
+.config-lista dd { margin: 0; font-weight: 500; }
+.config-nota { margin-top: var(--e4); }
+
+@media (max-width: 760px) {
+  .config-grade { grid-template-columns: 1fr; gap: var(--e4); }
+}

@@ -1,0 +1,185 @@
+.app {
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+}
+
+main { flex: 1; outline: none; }
+
+.pular {
+  position: absolute;
+  left: var(--e4);
+  top: -100px;
+  z-index: 50;
+  padding: var(--e3) var(--e4);
+  background: var(--grafite);
+  color: var(--esmalte);
+  border-radius: var(--raio-sm);
+}
+.pular:focus { top: var(--e3); }
+
+/* ---------- Topo ---------- */
+.topo {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  background: rgb(244 246 243 / 0.92);
+  backdrop-filter: blur(8px);
+  border-bottom: 1px solid var(--linha);
+}
+
+.topo-interno {
+  max-width: var(--largura-max);
+  margin: 0 auto;
+  padding: var(--e2) var(--e5);
+  display: flex;
+  align-items: center;
+  gap: var(--e5);
+  min-height: 64px;
+}
+
+.marca {
+  display: flex;
+  align-items: center;
+  gap: var(--e2);
+  text-decoration: none;
+  color: var(--grafite);
+  min-height: var(--alvo);
+  border-radius: var(--raio-sm);
+  flex-shrink: 0;
+}
+
+.marca-nome { font-weight: 700; font-size: 1.125rem; letter-spacing: -0.01em; }
+.marca-clinica {
+  font-size: var(--t-sm);
+  color: var(--texto-suave);
+  padding-left: var(--e2);
+  border-left: 1px solid var(--linha-forte);
+}
+
+.nav-principal ul {
+  display: flex;
+  gap: 2px;
+}
+
+.nav-link {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--e2);
+  min-height: var(--alvo);
+  padding: 0 var(--e3);
+  border-radius: var(--raio-sm);
+  text-decoration: none;
+  color: var(--texto-suave);
+  font-weight: 500;
+  font-size: var(--t-sm);
+}
+.nav-link:hover { color: var(--grafite); background: var(--cinza-fundo); }
+.nav-link.active { color: var(--esmalte); background: var(--grafite); }
+
+.topo-direita {
+  margin-left: auto;
+  display: flex;
+  align-items: center;
+  gap: var(--e2);
+}
+
+.usuario-atual {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--texto-suave);
+}
+
+.nav-config.active { background: var(--grafite); color: var(--esmalte); }
+
+.menu-mais { position: relative; display: none; }
+
+.menu-mais-lista {
+  position: absolute;
+  right: 0;
+  top: calc(100% + 6px);
+  min-width: 220px;
+  padding: var(--e2);
+  background: var(--branco);
+  border-radius: var(--raio-md);
+  box-shadow: 0 12px 32px rgb(14 34 48 / 0.18);
+  border: 1px solid var(--linha);
+}
+
+.menu-mais-link {
+  display: flex;
+  align-items: center;
+  gap: var(--e3);
+  min-height: var(--alvo);
+  padding: 0 var(--e3);
+  border-radius: var(--raio-sm);
+  text-decoration: none;
+  font-weight: 500;
+}
+.menu-mais-link:hover, .menu-mais-link.active { background: var(--cinza-fundo); }
+
+.faixa-dados {
+  max-width: var(--largura-max);
+  width: calc(100% - 2 * var(--e5));
+  margin: var(--e4) auto 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--e3);
+  flex-wrap: wrap;
+  padding: var(--e2) var(--e2) var(--e2) var(--e4);
+  border-radius: var(--raio-md);
+  background: var(--ambar);
+  color: var(--ambar-texto);
+  font-size: var(--t-sm);
+  font-weight: 500;
+}
+
+/* ---------- Barra inferior (celular) ---------- */
+.nav-inferior { display: none; }
+
+@media (max-width: 1100px) {
+  .marca-clinica, .usuario-atual { display: none; }
+  .topo-interno { gap: var(--e3); }
+}
+
+@media (max-width: 760px) {
+  .topo-interno { padding: var(--e2) var(--e4); min-height: 56px; }
+  .nav-principal, .topo .nav-config { display: none; }
+  .marca-clinica { display: inline; }
+  .menu-mais { display: block; }
+  .faixa-dados { width: calc(100% - 2 * var(--e4)); }
+
+  .nav-inferior {
+    display: block;
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 20;
+    background: var(--branco);
+    border-top: 1px solid var(--linha);
+    padding-bottom: env(safe-area-inset-bottom);
+  }
+  .nav-inferior ul {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    height: var(--altura-barra-inferior);
+  }
+  .nav-inferior-link {
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 2px;
+    text-decoration: none;
+    color: var(--texto-suave);
+    font-size: var(--t-xs);
+    font-weight: 500;
+  }
+  .nav-inferior-link.active { color: var(--grafite); font-weight: 700; }
+  .nav-inferior-link.active svg { stroke-width: 2.25; }
+  .nav-inferior-link:focus-visible { box-shadow: inset 0 0 0 2px var(--grafite); }
+}

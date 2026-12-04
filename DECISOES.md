@@ -1,0 +1,148 @@
+# Decisões do projeto Arcada
+
+Decisões tomadas sozinho durante a construção (sem esperar aprovação, como combinado). Cada item diz **o que** foi decidido e **por quê**.
+
+## Processo
+
+- **Não esperei aprovação da estrutura e dos tipos** (passo 1 de "Como trabalhar"). A estrutura de pastas e o modelo de dados estão descritos no README e em `src/data/types.ts`.
+- **Não usei git** nem fiz commit: a pasta não é um repositório e você pediu para não publicar nada.
+
+## Stack e dependências
+
+- **Dependências de produção: só `react`, `react-dom` e `react-router-dom`.** Nenhuma outra biblioteca, como pedido. Ferramentas de desenvolvimento: `vite`, `@vitejs/plugin-react`, `typescript` e os tipos do React.
+- **TypeScript 5.9 em vez do 7.0.** O npm já oferece o TypeScript 7 (a reescrita em Go), mas ele é muito novo. Fiquei com o 5.9, estável e compatível com tudo.
+- **Vite 8 + React 19 + React Router 7**, as versões estáveis atuais.
+- **`strict` + `noUncheckedIndexedAccess`** no tsconfig: pega mais erros de índice em listas.
+- **CSS puro:** `src/styles/tokens.css` (variáveis), `src/styles/global.css` (botões, pílulas, formulários, tabelas) e um `.css` ao lado de cada componente ou página. Sem CSS Modules, para ficar mais simples de ler.
+- **Fonte pelo Google Fonts** (link no `index.html`). Sem internet, cai na fonte do sistema.
+
+## Dados e store
+
+- **Estado em `src/data/store.tsx`** (React Context + `localStorage`, chave `arcada:dados`). As telas só usam `useStore()`, que devolve `state` e `acoes`. Para trocar por uma API, basta reescrever esse arquivo mantendo as mesmas ações.
+- **Regras de negócio separadas em `src/data/regras.ts`** (conflito de horário, horários livres, condições de pagamento, parcelas, situação da parcela). São funções puras, sem React.
+- **Datas guardadas como texto `YYYY-MM-DD` e horas como `HH:MM`**, sempre no fuso America/Sao_Paulo (`src/lib/datas.ts`). A conta de dias é feita em UTC para não errar por causa do fuso do computador.
+- **Dados de exemplo gerados em relação ao dia de hoje** (`src/data/seed.ts`), com gerador pseudoaleatório de semente fixa: os dados são sempre os mesmos, só as datas andam.
+- **Agenda de hoje "ancorada" na hora atual.** As 12 consultas de hoje são posicionadas em volta da hora em que os dados são gerados (entre 10h30 e 15h). Assim, há quem já foi atendido, quem está na cadeira e quem ainda vai chegar, independente da hora do teste.
+- **Aviso de dados antigos.** Se os dados foram gerados num dia anterior, aparece uma faixa âmbar no topo com o botão "Gerar para hoje". Sem isso, a agenda de hoje apareceria vazia no dia seguinte.
+- **Sincronização entre abas.** Se o paciente aprovar o orçamento em outra aba ("Abrir como paciente"), a aba da equipe atualiza sozinha (evento `storage`).
+- **"Usuário atual" escolhido em Configurações** (Recepção ou um dos dentistas). Não há login; esse nome vai para o log de acessos ao prontuário.
+
+## Layout e navegação
+
+- **Computador:** menu no topo com Agenda, Pacientes, Orçamentos, Financeiro e Relatórios; Configurações num ícone à direita.
+- **Celular (até 760px):** barra inferior com Hoje, Pacientes, Orçamentos e Resumo. **"Resumo" abre Relatórios.** Agenda completa, Financeiro e Configurações ficam no botão de menu do topo.
+- **A página inicial (`/`)** vai para "Seu dia" (`/hoje`) no celular e para a Agenda no computador.
+- **Painéis** (detalhe da consulta, formulários) usam o elemento nativo `<dialog>`: prende o foco, fecha com Esc e com clique fora.
+- **Confirmações destrutivas** (restaurar dados) usam `window.confirm`, por simplicidade.
+
+## Agenda
+
+- **Semana com 7 dias (seg a dom)** no seletor, com setas para semana anterior e próxima e o botão "Hoje". Cada dia mostra quantas consultas tem. O dia escolhido vai para o endereço (`/agenda?dia=2026-12-04`), então dá para compartilhar o link.
+- **Consultas canceladas saem da grade** (o horário fica livre) e aparecem numa lista recolhível abaixo dela. Assim o cancelamento libera o horário para outro paciente.
+- **"Faltou"** aparece em cinza com listras diagonais e o nome riscado ("cinza riscado").
+- **Alerta de faltas** a partir de 2 faltas no histórico do paciente (todas as datas). O bloco também mostra um selo "saúde" quando o paciente tem alerta de saúde.
+- **Conflito de horário:** mesmo dentista, mesmo dia, horários que se sobrepõem. Consultas canceladas não contam. A consulta também precisa caber entre 8h e 18h. A mensagem de erro diz com quem é o conflito e o horário.
+- **Horários do formulário em faixas de 30 min** (8:00 a 17:30). A duração vem do procedimento e pode terminar fora da faixa (ex.: limpeza de 40 min).
+- **Confirmações:** "confirmada" = qualquer status diferente de "aguardando" (confirmado, na cadeira, concluído, faltou). "Reenviar aos pendentes" é simulado: registra a hora do reenvio e mostra um aviso. Não há envio real de WhatsApp.
+- **Lista de espera:** cada pessoa tem o botão "Agendar", que abre o formulário já preenchido; ao agendar, ela sai da lista.
+- **Aprovar pedido online:** procura o paciente pelo nome (sem acento/caixa) ou pelos 8 últimos dígitos do telefone. Se não achar, cadastra um novo com origem "Agendamento online". A consulta é criada como **Confirmado**, porque o próprio paciente pediu o horário. Se o horário ficou ocupado nesse meio-tempo, aparece o erro de conflito.
+- **No celular, a grade da agenda rola para o lado dentro do cartão**, sem rolar a página inteira.
+
+## Pacientes e prontuário
+
+- **Cabeçalho do prontuário fixo no topo** (sticky) com nome, idade, convênio, telefone e alertas de saúde, sempre visíveis ao rolar.
+- **Abas com estado no endereço** (`?aba=evolucao`) e navegação por setas do teclado (padrão de abas acessíveis).
+- **Odontograma feito com botões HTML de verdade**, não com SVG clicável: cada dente é um `<button>` com rótulo completo para leitor de tela ("Dente 36, Primeiro molar inferior esquerdo: Canal em andamento").
+  - **Arco:** deslocamento vertical que cresce dos molares para os incisivos (curva suave).
+  - **Largura por tipo:** molar 1,32 · pré-molar e incisivo central 1,0 · canino 0,98 · incisivo lateral 0,84 (proporções). A largura se adapta ao espaço disponível.
+  - **Versão compacta para celular:** dentes mais baixos e arco mais raso. Num celular não cabem 16 dentes de 44px de largura lado a lado; por isso, **logo abaixo, há a lista "Dentes com registro" com botões de altura inteira**, para quem tiver dificuldade de tocar no dente.
+  - **"Hígido"** é o estado padrão: dente sem registro. Salvar um dente como hígido sem título nem detalhe apaga o registro.
+- **Evolução:** só adicionar. Não há botões de editar ou apagar, e o store não tem essa ação. O dentista vem pré-selecionado quando o usuário atual é um dentista.
+- **Acessos (LGPD):** cada abertura do prontuário grava quem e quando. Há uma proteção contra registro duplicado em menos de 3 segundos, porque o React em modo de desenvolvimento roda os efeitos duas vezes.
+- **Aba "Dados"** mostra também as consultas, os orçamentos e as parcelas do paciente.
+- **Não há cadastro manual de paciente nem edição de dados.** Pacientes novos entram pela aprovação de pedido online. Ficou como próximo passo.
+
+## Orçamentos
+
+- **Total do orçamento = só os itens particulares** da opção escolhida. Itens de convênio aparecem com o valor de referência em cinza e a etiqueta "Convênio", e o resumo mostra "Coberto pelo convênio" à parte. As condições de pagamento são calculadas sobre o total particular.
+- **Pix:** 5% de desconto, à vista.
+- **Cartão:** 10x sem juros, parcelas iguais (os centavos de arredondamento vão para a 1ª).
+- **Boleto "entrada + 3x":** o total dividido em 4 partes iguais (entrada + 3 mensais).
+- **Ao aprovar** (pela equipe ou pelo paciente), as parcelas são geradas automaticamente no Financeiro, com vencimentos mensais a partir do dia da aprovação. Pix = 1 parcela; cartão = 10; boleto = 4.
+- **Etapa "Aprovado" pela equipe** ("Registrar aprovação") grava o nome do usuário atual como responsável, com origem "equipe". A assinatura do paciente fica com origem "paciente".
+- **Depois de aprovado, opção e forma de pagamento ficam travadas.**
+- **Edição de itens só na etapa "Criado"**: adicionar/remover itens, editar a descrição, criar a opção B (copiando a A) ou removê-la. Depois de enviado, o orçamento não muda, para o paciente não ver valores diferentes dos que recebeu.
+- **"Novo orçamento"** pede paciente e dentista e abre o detalhe para incluir os itens. O número segue em sequência a partir de 1001.
+- **Aviso de "sem resposta"** quando está "Enviado" há mais de 5 dias (aparece no detalhe e na lista).
+- **"Copiar link"** usa a área de transferência; se o navegador bloquear, mostra o link numa caixa para copiar à mão.
+
+## Página do paciente (orçamento)
+
+- **Assinatura pelo nome:** o nome digitado precisa ser igual ao do cadastro, ignorando acentos, maiúsculas e espaços extras, e ter pelo menos nome e sobrenome. Se não conferir, a mensagem **não mostra o nome do cadastro**, para não expor dados numa página pública.
+- **Sem login:** quem tem o link vê o orçamento. Numa versão real, o link precisa de um código secreto ou confirmação por SMS.
+- **Orçamento já aprovado** abre direto na tela de confirmação.
+
+## Financeiro
+
+- **Recebido no mês:** parcelas pagas no mês atual (pela data do pagamento).
+- **A receber no mês:** parcelas não pagas que vencem de hoje até o fim do mês.
+- **Em atraso:** todas as parcelas vencidas e não pagas, de qualquer mês (em destaque gengiva).
+- **Despesas pagas:** contas pagas no mês atual.
+- **Produção por dentista: consultas concluídas nos últimos 30 dias, pelo preço de tabela do procedimento.** Usei 30 dias em vez do mês corrente porque, no começo do mês, os números ficariam quase zerados. O repasse é a produção × percentual do dentista.
+- **Filtro padrão das parcelas: "Em aberto"** (vencidas primeiro, depois a vencer).
+- **"Enviar cobrança"** é simulado: registra a hora e o botão passa a mostrar "Cobrança enviada às HH:MM".
+
+## Agendamento online do paciente
+
+- **Motivo → procedimento:** limpeza → Limpeza (40 min); primeira consulta → Avaliação (30 min); estou com dor → Urgência (30 min); manutenção do aparelho → Manutenção (30 min, **só Dra. Mayara**); clareamento → Clareamento (60 min, **só Dr. Ramon**). Quando só um dentista atende, ele já vem escolhido.
+- **Próximos 5 dias úteis a partir de amanhã** (seg a sex). Não é possível pedir para hoje.
+- **Horário livre** = não conflita com consultas nem com outros pedidos pendentes, em faixas de 30 minutos. Com "qualquer dentista", o sistema escolhe o primeiro dentista livre naquele horário e mostra o nome no resumo.
+- O pedido pede **nome completo e WhatsApp com DDD** (validação simples).
+
+## Relatórios
+
+- **Taxa de aprovação:** orçamentos aprovados, em execução ou concluídos ÷ orçamentos que já foram enviados (os em "Criado" não contam).
+- **Taxa de faltas:** faltas ÷ (concluídas + faltas) nos últimos 30 dias, sem contar hoje.
+- **Ocupação da agenda:** minutos agendados (exceto cancelados) ÷ capacidade (dentistas × 10 h × dias úteis) nos últimos 30 dias.
+- **Ticket médio:** média do valor particular dos orçamentos aprovados.
+- **Retornos para chamar:** última consulta concluída há mais de 180 dias **e nenhuma consulta futura marcada**; mais quem faz aniversário amanhã. "Enviar lembrete" é simulado e fica salvo como "Enviado".
+- **Estoque:** a entrada sugere a quantidade que falta para o mínimo; o item sai da lista quando passa do mínimo.
+- **Satisfação:** nota de 0 a 10; mostra média, quantos deram 9 ou 10 e a distribuição.
+
+## "Seu dia" (celular)
+
+- **Qual dentista:** o usuário atual, se for dentista; senão o Dr. Ramon. Há botões para trocar (`/hoje?dentista=...`).
+- **Cartão escuro:** o paciente com status "Na cadeira". Se não houver, mostra o **próximo paciente** com o botão "Chamar para a cadeira". Mostra alertas de saúde, faltas, observação da consulta e a última evolução.
+- **Próximos horários:** consultas aguardando ou confirmadas; marca "atrasado" se o horário já passou.
+
+## Acessibilidade
+
+- Todos os elementos clicáveis são `<button>` ou `<a>`. Foco visível em tudo (anel grafite). Alvos de toque com 44px (os botões pequenos têm área de toque estendida).
+- Cores de texto sobre os fundos de status seguem a tabela da especificação (contraste acima de 4.5:1).
+- Avisos de ação ("Cobrança enviada") são anunciados para leitores de tela (`role="status"`).
+- Link "Pular para o conteúdo" no topo.
+
+## Problemas encontrados e como contornei
+
+- **Python não está instalado** na máquina. Usei Node para os pequenos scripts de edição. Sem impacto no projeto.
+- **Recarregamento automático do Vite (HMR) quebrava às vezes** enquanto eu gravava vários arquivos de uma vez (o navegador pegava um arquivo pela metade). Não é erro do código: reiniciar o `npm run dev` resolve. Se isso acontecer com você ao editar `src/data/store.tsx`, recarregue a página (F5).
+- **Dados aleatórios geravam faltas demais** (todos os pacientes com 6 ou 7 faltas). Mudei o gerador: as faltas agora são colocadas à mão em poucos pacientes (Pedro e Thiago com 2+, alguns com 1).
+
+## Rodada de testes de 03/12 (noite)
+
+Testei no navegador todos os botões que tinham ficado sem teste: Financeiro, Relatórios, "Seu dia", lista de espera, reenvio de confirmações, recusar pedido, novo orçamento, opção B, aprovação pela equipe, salvar dente, evolução, log de acessos com outro usuário, sincronização entre duas abas, "Restaurar dados", contraste das cores e navegação por teclado. Tudo funcionou. Corrigi quatro detalhes:
+
+- **Número do dente "ausente"** estava com 60% de opacidade (contraste 2,6:1). Agora tem contraste normal e aparece riscado.
+- **Cabeçalho do prontuário**: o leitor de tela lia "38 anosParticular(79)…". Agora ouve vírgulas entre os itens.
+- **Estoque**: depois de uma entrada parcial, o campo sugere o que ainda falta para o mínimo.
+- **Itens do orçamento**: depois de adicionar um item, a "Cobertura" volta para "Particular", para não lançar o próximo como convênio sem querer.
+
+Observações que não mudei:
+- A barra âmbar de "Confirmações do dia" tem pouco contraste com o fundo branco, mas o número já está escrito ao lado ("9 de 11").
+- A assinatura do paciente é gravada exatamente como ele digitou (por exemplo, tudo em minúsculas).
+
+## Prévia online (04/12)
+
+- Para hospedar a prévia sem servidor, adicionei `public/_redirects` (Netlify) e `vercel.json` (Vercel), que mandam qualquer rota para o `index.html`. O roteamento continua com `BrowserRouter`.
+- Adicionei a configuração `arcada-build` ao `.claude/launch.json` (`vite preview` na porta 4173) para testar a versão final.
+- O passo a passo está em `PUBLICAR.md`. Não publiquei nada: a conta e o envio ficam com o dono do projeto.

@@ -1,0 +1,142 @@
+.orc-aviso { margin-bottom: var(--e4); }
+
+.orc-etapas {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--e4);
+  flex-wrap: wrap;
+  margin-bottom: var(--e4);
+  padding: var(--e4) var(--e5);
+}
+
+.etapas {
+  display: flex;
+  align-items: center;
+  gap: var(--e2);
+  flex-wrap: wrap;
+  list-style: none;
+}
+
+.etapa {
+  display: flex;
+  align-items: center;
+  gap: var(--e2);
+  font-size: var(--t-sm);
+  color: var(--texto-suave);
+}
+.etapa + .etapa::before {
+  content: '';
+  width: 24px;
+  height: 1px;
+  background: var(--linha-forte);
+  margin-right: var(--e1);
+}
+
+.etapa-marca {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: var(--t-xs);
+  font-weight: 700;
+  border: 1.5px solid var(--linha-forte);
+  background: var(--branco);
+}
+.etapa--feita { color: var(--menta-texto); }
+.etapa--feita .etapa-marca { background: var(--menta); border-color: var(--menta); color: var(--menta-texto); }
+.etapa--atual { color: var(--grafite); font-weight: 600; }
+.etapa--atual .etapa-marca { background: var(--grafite); border-color: var(--grafite); color: var(--esmalte); }
+
+.etapas-acao { display: flex; align-items: center; gap: var(--e3); flex-wrap: wrap; }
+
+.orc-corpo {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 300px;
+  gap: var(--e4);
+  align-items: start;
+}
+.orc-principal, .orc-lateral { display: flex; flex-direction: column; gap: var(--e4); }
+
+.orc-descricao { color: var(--texto-suave); margin-bottom: var(--e3); }
+.orc-desc-campo { margin-bottom: var(--e4); max-width: 480px; }
+
+.orc-itens-tabela { margin-bottom: var(--e3); }
+
+.orc-form-item {
+  margin-top: var(--e3);
+  padding: var(--e4);
+  border-radius: var(--raio-md);
+  background: var(--esmalte);
+  display: flex;
+  flex-direction: column;
+  gap: var(--e3);
+}
+.orc-form-grade {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--e3);
+  align-items: end;
+}
+.orc-form-botao .botao { width: 100%; }
+
+.orc-opcao-b { margin-top: var(--e3); }
+
+.orc-totais {
+  margin: var(--e4) 0 0;
+  padding-top: var(--e3);
+  border-top: 1px solid var(--linha);
+  display: flex;
+  flex-direction: column;
+  gap: var(--e1);
+}
+.orc-totais div { display: flex; justify-content: space-between; gap: var(--e3); font-size: var(--t-sm); }
+.orc-totais dt { color: var(--texto-suave); }
+.orc-totais dd { margin: 0; }
+.orc-total-final { margin-top: var(--e2); }
+.orc-total-final dt { color: var(--grafite) !important; font-weight: 600; font-size: var(--t-md); }
+.orc-total-final dd { font-size: var(--t-xl); font-weight: 600; letter-spacing: -0.01em; }
+
+.orc-lateral .superficie { padding: var(--e4) var(--e5); }
+.orc-lateral-titulo {
+  font-size: var(--t-xs);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--texto-suave);
+  margin-bottom: var(--e2);
+}
+.orc-pac-link { font-weight: 600; }
+
+.orc-historico { display: flex; flex-direction: column; gap: 4px; }
+.orc-historico li { display: flex; justify-content: space-between; }
+.orc-historico li span:first-child { color: var(--texto-suave); }
+
+.orc-assinatura {
+  margin-top: var(--e3);
+  padding: var(--e3);
+  border-radius: var(--raio-sm);
+  background: var(--esmalte);
+  display: flex;
+  flex-direction: column;
+}
+.assinatura-nome { font-size: var(--t-lg); font-style: italic; font-weight: 500; }
+
+.orc-parcela { display: grid; grid-template-columns: 1fr auto auto; gap: var(--e2); align-items: center; padding: var(--e2) 0; }
+.orc-fin-link { display: inline-flex; min-height: var(--alvo); align-items: center; }
+.orc-etapa-atual { display: flex; gap: var(--e2); align-items: center; }
+
+@media (max-width: 1000px) {
+  .orc-corpo { grid-template-columns: 1fr; }
+  .orc-form-grade { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+@media (max-width: 560px) {
+  .orc-form-grade { grid-template-columns: 1fr; }
+  .etapa-nome { display: none; }
+  .etapa--atual .etapa-nome { display: inline; }
+  .etapa + .etapa::before { width: 10px; }
+  .orc-etapas { padding: var(--e4); }
+  .etapas-acao, .etapas-acao .botao { width: 100%; }
+}

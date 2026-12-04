@@ -1,0 +1,48 @@
+.lateral-agenda {
+  display: flex;
+  flex-direction: column;
+  gap: var(--e4);
+}
+
+.lateral-cartao { padding: var(--e4) var(--e5) var(--e5); }
+
+.lateral-titulo {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--e2);
+  font-size: var(--t-md);
+  margin-bottom: var(--e3);
+}
+
+.conf-numero { font-size: var(--t-sm); margin-bottom: var(--e2); }
+.conf-numero strong { font-size: var(--t-2xl); font-weight: 600; line-height: 1; letter-spacing: -0.02em; }
+
+.conf-barra {
+  height: 8px;
+  border-radius: var(--raio-pilula);
+  background: var(--ambar);
+  overflow: hidden;
+  margin-bottom: var(--e4);
+}
+.conf-barra span {
+  display: block;
+  height: 100%;
+  background: var(--menta-texto);
+  border-radius: var(--raio-pilula);
+}
+
+.conf-pendentes { margin-bottom: var(--e3); display: grid; gap: 2px; }
+.conf-pendentes .numero { color: var(--ambar-texto); font-weight: 600; margin-right: 4px; }
+.conf-reenvio { margin-top: var(--e2); }
+
+.pedido, .espera {
+  display: flex;
+  flex-direction: column;
+  gap: var(--e2);
+  padding: var(--e3) 0;
+}
+.pedido:first-child, .espera:first-child { padding-top: 0; }
+.pedido:last-child, .espera:last-child { padding-bottom: 0; }
+
+.espera { flex-direction: row; align-items: center; justify-content: space-between; }

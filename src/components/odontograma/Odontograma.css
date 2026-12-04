@@ -1,0 +1,143 @@
+.odontograma {
+  --altura-dente: 64px;
+  --amplitude: 30px;
+  width: 100%;
+  max-width: 760px;
+  margin: 0 auto;
+  user-select: none;
+}
+
+.odontograma--compacto {
+  --altura-dente: 46px;
+  --amplitude: 16px;
+}
+
+.arcada {
+  display: flex;
+  align-items: flex-start;
+  gap: 3px;
+}
+
+.dente-item {
+  flex: var(--largura) 1 0px;
+  min-width: 0;
+  display: flex;
+}
+
+/* Arco: deslocamento vertical maior nos dentes da frente */
+.arcada--superior .dente-item { padding-top: calc(var(--deslocamento) * var(--amplitude)); }
+.arcada--inferior .dente-item { padding-top: calc((1 - var(--deslocamento)) * var(--amplitude)); }
+.arcada--inferior { align-items: flex-start; }
+
+.dente-item--meio { margin-right: 6px; }
+
+.dente {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 4px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+  border-radius: var(--raio-sm);
+  min-height: var(--alvo);
+}
+
+.arcada--inferior .dente { flex-direction: column-reverse; }
+
+.dente-numero {
+  font-size: 0.6875rem;
+  font-weight: 600;
+  color: var(--texto-suave);
+  text-align: center;
+  line-height: 1;
+}
+
+.dente-coroa {
+  position: relative;
+  display: block;
+  height: calc(var(--altura-dente) * var(--altura));
+  border: 1.5px solid var(--linha-forte);
+  background: var(--branco);
+  border-radius: 8px 8px 12px 12px;
+  transition: transform 120ms ease;
+}
+
+/* Formato da coroa por tipo */
+.arcada--superior .dente--molar .dente-coroa { border-radius: 10px 10px 14px 14px; }
+.arcada--superior .dente--incisivo_central .dente-coroa,
+.arcada--superior .dente--incisivo_lateral .dente-coroa { border-radius: 6px 6px 14px 14px; }
+.arcada--superior .dente--canino .dente-coroa { border-radius: 6px 6px 50% 50% / 6px 6px 40% 40%; }
+.arcada--inferior .dente-coroa { border-radius: 12px 12px 8px 8px; }
+.arcada--inferior .dente--incisivo_central .dente-coroa,
+.arcada--inferior .dente--incisivo_lateral .dente-coroa { border-radius: 14px 14px 6px 6px; }
+.arcada--inferior .dente--canino .dente-coroa { border-radius: 50% 50% 6px 6px / 40% 40% 6px 6px; }
+
+.dente:hover .dente-coroa { transform: translateY(-2px); border-color: var(--grafite); }
+.arcada--inferior .dente:hover .dente-coroa { transform: translateY(2px); }
+
+/* Estados */
+.dente--restaurado .dente-coroa { background: var(--dente-restaurado); border-color: #9fbccd; }
+
+.dente--canal .dente-coroa { background: #f1edf8; border-color: #b4a3d3; }
+.dente--canal .dente-coroa::after {
+  content: '';
+  position: absolute;
+  top: 12%;
+  bottom: 12%;
+  left: 50%;
+  width: 5px;
+  transform: translateX(-50%);
+  border-radius: 3px;
+  background: var(--dente-canal);
+}
+
+.dente--a_fazer .dente-coroa { background: var(--dente-afazer); border: 2px solid var(--gengiva); }
+
+.dente--ausente .dente-coroa {
+  background: transparent;
+  border: 1.5px dashed var(--linha-forte);
+}
+.dente--ausente .dente-numero { text-decoration: line-through; }
+
+/* Selecionado */
+.dente[aria-pressed='true'] .dente-coroa {
+  box-shadow: 0 0 0 2px var(--branco), 0 0 0 4px var(--grafite);
+}
+.dente[aria-pressed='true'] .dente-numero { color: var(--grafite); font-weight: 700; }
+
+.dente:focus-visible { box-shadow: none; }
+.dente:focus-visible .dente-coroa { box-shadow: 0 0 0 2px var(--branco), 0 0 0 4px var(--gengiva); }
+
+.odontograma-divisoria {
+  display: flex;
+  justify-content: space-between;
+  margin: var(--e3) 0;
+  padding-top: var(--e2);
+  border-top: 1px dashed var(--linha-forte);
+  font-size: var(--t-xs);
+  color: var(--texto-suave);
+}
+
+.odontograma--compacto .arcada { gap: 2px; }
+.odontograma--compacto .dente-item--meio { margin-right: 4px; }
+.odontograma--compacto .dente-numero { font-size: 0.5625rem; }
+.odontograma--compacto .dente-coroa { border-radius: 5px 5px 8px 8px; }
+.odontograma--compacto .arcada--inferior .dente-coroa { border-radius: 8px 8px 5px 5px; }
+.odontograma--compacto .dente--canal .dente-coroa::after { width: 3px; }
+
+/* Legenda */
+.odontograma-legenda {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--e2) var(--e4);
+  margin-top: var(--e4);
+  font-size: var(--t-xs);
+  color: var(--texto-suave);
+}
+.odontograma-legenda li { display: flex; align-items: center; gap: 6px; }
+.legenda-dente { display: inline-block; width: 16px; }
+.legenda-dente .dente-coroa { height: 20px; border-radius: 4px 4px 6px 6px; }

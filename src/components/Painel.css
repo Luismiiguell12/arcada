@@ -1,0 +1,60 @@
+.painel {
+  border: 0;
+  padding: 0;
+  background: var(--branco);
+  color: var(--texto);
+  box-shadow: 0 16px 48px rgb(14 34 48 / 0.25);
+  max-height: 100dvh;
+}
+
+.painel::backdrop {
+  background: rgb(14 34 48 / 0.45);
+}
+
+.painel--lateral {
+  margin: 0 0 0 auto;
+  height: 100dvh;
+  width: min(440px, 100vw);
+  border-radius: var(--raio-superficie) 0 0 var(--raio-superficie);
+}
+
+.painel--centro {
+  width: min(560px, calc(100vw - 32px));
+  border-radius: var(--raio-superficie);
+  max-height: calc(100dvh - 32px);
+}
+
+.painel-conteudo {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+}
+
+.painel-cabecalho {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--e3);
+  padding: var(--e5) var(--e5) var(--e3);
+}
+
+.painel-subtitulo {
+  margin-top: 2px;
+  color: var(--texto-suave);
+  font-size: var(--t-sm);
+}
+
+.painel-corpo {
+  padding: 0 var(--e5) var(--e5);
+  overflow-y: auto;
+  flex: 1;
+}
+
+@media (max-width: 560px) {
+  .painel--lateral {
+    width: 100vw;
+    border-radius: 0;
+  }
+  .painel-cabecalho { padding: var(--e4) var(--e4) var(--e3); }
+  .painel-corpo { padding: 0 var(--e4) var(--e4); }
+}
