@@ -146,3 +146,4 @@ Observações que não mudei:
 - Para hospedar a prévia sem servidor, adicionei `public/_redirects` (Netlify) e `vercel.json` (Vercel), que mandam qualquer rota para o `index.html`. O roteamento continua com `BrowserRouter`.
 - Adicionei a configuração `arcada-build` ao `.claude/launch.json` (`vite preview` na porta 4173) para testar a versão final.
 - O passo a passo está em `PUBLICAR.md`. Não publiquei nada: a conta e o envio ficam com o dono do projeto.
+- GitHub Pages: o site fica numa subpasta (`/nome-do-repositorio/`). O `vite.config.ts` lê `BASE_PATH`, o `BrowserRouter` usa `import.meta.env.BASE_URL` como `basename`, e o link do paciente também. O workflow `.github/workflows/pages.yml` define `BASE_PATH` pelo nome do repositório e copia `index.html` para `404.html`, para os endereços diretos funcionarem. Testado localmente com `/arcada/` (config `arcada-pages` no launch.json).

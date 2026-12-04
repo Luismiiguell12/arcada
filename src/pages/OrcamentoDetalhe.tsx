@@ -34,7 +34,8 @@ export function OrcamentoDetalhe() {
   const dias = diasSemResposta(orc, hoje)
   const aprovado = etapaAprovada(orc.etapa)
   const editavel = orc.etapa === 'criado'
-  const linkPaciente = `${window.location.origin}/p/orcamento/${orc.id}`
+  const caminhoPaciente = `${import.meta.env.BASE_URL}p/orcamento/${orc.id}`
+  const linkPaciente = `${window.location.origin}${caminhoPaciente}`
   const parcelas = state.parcelas.filter((p) => p.orcamentoId === orc.id).sort((a, b) => a.numero - b.numero)
   const semItens = orc.opcoes.A.itens.length === 0
 
@@ -64,7 +65,7 @@ export function OrcamentoDetalhe() {
           <button type="button" className="botao" onClick={copiarLink} disabled={semItens}>
             <Icone nome="copiar" tamanho={18} /> Copiar link para o paciente
           </button>
-          <a className="botao" href={`/p/orcamento/${orc.id}`} target="_blank" rel="noopener" aria-disabled={semItens}>
+          <a className="botao" href={caminhoPaciente} target="_blank" rel="noopener" aria-disabled={semItens}>
             <Icone nome="externo" tamanho={18} /> Abrir como paciente
           </a>
         </div>
