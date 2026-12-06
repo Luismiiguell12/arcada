@@ -7,6 +7,7 @@ import { Painel } from '../Painel'
 import { Icone } from '../Icone'
 import { useNotificacao } from '../Notificacao'
 import { FormPaciente } from '../FormPaciente'
+import { FormEspera, preferenciaDoHorario } from './FormEspera'
 
 export interface ValoresIniciais {
   pacienteId?: string
@@ -38,6 +39,8 @@ export function FormAgendar({ aberto, iniciais, aoFechar, aoAgendar }: Props) {
   const [hora, setHora] = useState('')
   const [erro, setErro] = useState<string | null>(null)
   const [cadastrando, setCadastrando] = useState(false)
+  const [ocupado, setOcupado] = useState(false)
+  const [paraEspera, setParaEspera] = useState(false)
 
   useEffect(() => {
     if (!aberto) return
@@ -48,6 +51,8 @@ export function FormAgendar({ aberto, iniciais, aoFechar, aoAgendar }: Props) {
     setHora(iniciais.hora ?? '09:00')
     setErro(null)
     setCadastrando(false)
+    setOcupado(false)
+    setParaEspera(false)
     // Só reinicia ao abrir o formulário
   }, [aberto])
 
@@ -56,6 +61,7 @@ export function FormAgendar({ aberto, iniciais, aoFechar, aoAgendar }: Props) {
 
   function enviar(e: FormEvent) {
     e.preventDefault()
+    setOcupado(false)
     if (!pacienteId || !procedimentoId || !dentistaId || !data || !hora) {
       setErro('Preencha paciente, dentista, procedimento, data e hora.')
       return
@@ -63,6 +69,7 @@ export function FormAgendar({ aberto, iniciais, aoFechar, aoAgendar }: Props) {
     const r = acoes.agendarConsulta({ pacienteId, dentistaId, procedimentoId, data, hora })
     if (!r.ok) {
       setErro(r.erro)
+      setOcupado(Boolean(r.ocupado))
       return
     }
     if (iniciais.esperaId) acoes.removerDaEspera(iniciais.esperaId)
@@ -73,8 +80,19 @@ export function FormAgendar({ aberto, iniciais, aoFechar, aoAgendar }: Props) {
   }
 
   return (
-    <Painel aberto={aberto} titulo={cadastrando ? 'Cadastrar paciente' : 'Agendar consulta'} aoFechar={aoFechar}>
-      {cadastrando ? (
+    <Painel aberto={aberto} titulo={cadastrando ? 'Cadastrar paciente' : paraEspera ? 'Colocar na lista de espera' : 'Agendar consulta'} aoFechar={aoFechar}>
+      {paraEspera ? (
+        <FormEspera
+          iniciais={{ pacienteId, procedimentoId, preferencia: preferenciaDoHorario(data, hora) }}
+          rotuloCancelar="Voltar ao agendamento"
+          aoCancelar={() => setParaEspera(false)}
+          aoSalvar={(nome) => {
+            if (iniciais.esperaId) acoes.removerDaEspera(iniciais.esperaId)
+            avisar(`${nome} entrou na lista de espera`)
+            aoFechar()
+          }}
+        />
+      ) : cadastrando ? (
         <>
           <p className="texto-pequeno texto-suave form-agendar-aviso">Depois de cadastrar, você volta para o agendamento com o paciente já escolhido.</p>
           <FormPaciente
@@ -131,6 +149,11 @@ export function FormAgendar({ aberto, iniciais, aoFechar, aoAgendar }: Props) {
           <div className="erro inteiro" role="alert">
             <Icone nome="alerta" tamanho={18} />
             <span>{erro}</span>
+            {ocupado && pacienteId && procedimentoId && !iniciais.esperaId && (
+              <button type="button" className="botao botao--pequeno erro-acao" onClick={() => setParaEspera(true)}>
+                Colocar na lista de espera
+              </button>
+            )}
           </div>
         )}
 

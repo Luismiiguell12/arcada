@@ -6,6 +6,8 @@ import { primeiroNome } from '../../lib/formato'
 import { Icone } from '../Icone'
 import { useNotificacao } from '../Notificacao'
 import type { ValoresIniciais } from './FormAgendar'
+import { FormEspera } from './FormEspera'
+import { Painel } from '../Painel'
 import './LateralAgenda.css'
 
 interface Props {
@@ -145,9 +147,23 @@ function PedidosOnline() {
 
 function ListaEspera({ hoje, aoAgendar }: { hoje: string; aoAgendar: (v: ValoresIniciais) => void }) {
   const { state } = useStore()
+  const avisar = useNotificacao()
+  const [adicionando, setAdicionando] = useState(false)
   return (
     <section className="superficie lateral-cartao" aria-labelledby="lat-esp">
       <h2 id="lat-esp" className="lateral-titulo">Lista de espera</h2>
+      <Painel aberto={adicionando} titulo="Adicionar à lista de espera" aoFechar={() => setAdicionando(false)}>
+        {adicionando && (
+          <FormEspera
+            iniciais={{}}
+            aoCancelar={() => setAdicionando(false)}
+            aoSalvar={(nome) => {
+              setAdicionando(false)
+              avisar(`${nome} entrou na lista de espera`)
+            }}
+          />
+        )}
+      </Painel>
       {state.espera.length === 0 ? (
         <p className="texto-pequeno texto-suave">Ninguém na lista de espera.</p>
       ) : (
@@ -176,6 +192,9 @@ function ListaEspera({ hoje, aoAgendar }: { hoje: string; aoAgendar: (v: Valores
           })}
         </ul>
       )}
+      <button type="button" className="botao botao--pequeno espera-adicionar" onClick={() => setAdicionando(true)}>
+        <Icone nome="mais" tamanho={16} /> Adicionar à lista de espera
+      </button>
     </section>
   )
 }

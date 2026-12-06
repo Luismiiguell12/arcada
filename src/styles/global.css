@@ -435,3 +435,18 @@ table {
 }
 .botao-link:hover { color: var(--grafite); }
 .form-agendar-aviso { margin: 0 0 var(--e4); }
+
+/* ---------- Lista de espera ---------- */
+.erro { flex-wrap: wrap; }
+.erro > span { flex: 1 1 200px; }
+.erro-acao { flex: 0 0 auto; }
+
+.espera-sugestoes { display: flex; flex-wrap: wrap; gap: var(--e2); margin-top: var(--e1, 4px); }
+.espera-sugestao {
+  min-height: 32px;
+  padding: 4px 12px;
+  border: 1px solid transparent;
+  cursor: pointer;
+}
+.espera-sugestao:hover { border-color: var(--linha-forte); }
+.espera-sugestao[aria-pressed='true'] { background: var(--grafite); color: var(--branco); }

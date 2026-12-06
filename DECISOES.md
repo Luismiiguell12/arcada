@@ -161,3 +161,9 @@ Observações que não mudei:
 - Os pacientes de exemplo ganharam CPFs fictícios válidos. Os dados salvos no navegador passaram para a versão 2: quem já tinha dados (versão 1) mantém tudo e só recebe os CPFs dos pacientes de exemplo.
 - O campo continua opcional no tipo, porque quem chega pelo agendamento online (aprovação de pedido) é criado sem CPF; o prontuário mostra "Não informado". Ainda não existe edição de paciente para completar depois.
 - A busca de Pacientes aceita CPF (só números ou com pontuação). Se o CPF não existir, o botão abre o cadastro com ele preenchido. No Agendar, a lista mostra o CPF ao lado do nome para separar homônimos.
+
+## Adicionar à lista de espera (06/12)
+
+- O cartão "Lista de espera" da Agenda ganhou o botão "Adicionar à lista de espera": paciente, procedimento e preferência de horário (texto livre, com atalhos "Qualquer horário", "Qualquer manhã", "Qualquer tarde", "Encaixe se alguém desmarcar").
+- No Agendar, quando o horário escolhido está ocupado por outra consulta, a mensagem de conflito oferece "Colocar na lista de espera". O formulário abre com paciente e procedimento do agendamento, e a preferência sugerida pelo dia e período escolhidos (ex.: "Terças à tarde"). O botão não aparece se o agendamento veio da própria lista de espera.
+- Não há entrada repetida: o mesmo paciente não entra duas vezes para o mesmo procedimento; o sistema mostra a entrada que já existe.

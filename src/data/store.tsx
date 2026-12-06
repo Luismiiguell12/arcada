@@ -4,11 +4,11 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import type {
   AppState, Consulta, EstadoDente, FormaPagamento, ID, MotivoOnline, OpcaoLetra, Orcamento, OrigemPaciente, Paciente, PedidoAgendamento,
-  StatusConsulta, AlertaSaude,
+  StatusConsulta, AlertaSaude, EntradaEspera,
 } from './types'
 import { gerarDadosExemplo, VERSAO_DADOS } from './seed'
 import {
-  encontrarPacientePorNomeOuTelefone, etapaAprovada, gerarParcelas, motivoInfo, proximaEtapa, validarAgendamento,
+  encontrarConflito, encontrarPacientePorNomeOuTelefone, etapaAprovada, gerarParcelas, motivoInfo, proximaEtapa, validarAgendamento,
 } from './regras'
 import { hojeISO } from '../lib/datas'
 import { novoId } from '../lib/formato'
@@ -44,7 +44,8 @@ function salvar(estado: AppState): string | null {
   }
 }
 
-export type Resultado = { ok: true; id?: ID } | { ok: false; erro: string }
+/** `ocupado`: o erro é de horário já tomado (dá para oferecer a lista de espera). */
+export type Resultado = { ok: true; id?: ID } | { ok: false; erro: string; ocupado?: boolean }
 
 export interface NovaConsulta {
   pacienteId: ID
@@ -67,6 +68,12 @@ export interface NovoPaciente {
   alertas: AlertaSaude[]
 }
 
+export interface NovaEspera {
+  pacienteId: ID
+  procedimentoId: ID
+  preferencia: string
+}
+
 export interface NovoPedido {
   nome: string
   telefone: string
@@ -84,7 +91,7 @@ function criarAcoes(get: () => AppState, set: (fn: (s: AppState) => AppState) =>
     const proc = s.procedimentos.find((p) => p.id === nova.procedimentoId)
     if (!proc) return { ok: false, erro: 'Escolha um procedimento.' }
     const erro = validarAgendamento(s, { ...nova, duracao: proc.duracao })
-    if (erro) return { ok: false, erro }
+    if (erro) return { ok: false, erro, ocupado: Boolean(encontrarConflito(s.consultas, { ...nova, duracao: proc.duracao })) }
     const consulta: Consulta = { id: novoId('con'), ...nova, duracao: proc.duracao, status }
     return { ok: true, id: consulta.id, estado: { ...s, consultas: [...s.consultas, consulta] } }
   }
@@ -101,7 +108,7 @@ function criarAcoes(get: () => AppState, set: (fn: (s: AppState) => AppState) =>
         set(() => estado)
         return { ok: true, id: r.id }
       }
-      return r.ok ? { ok: true } : { ok: false, erro: r.erro }
+      return r.ok ? { ok: true } : { ok: false, erro: r.erro, ocupado: r.ocupado }
     },
     reenviarConfirmacoes(data: string): number {
       const pendentes = get().consultas.filter((c) => c.data === data && c.status === 'aguardando')
@@ -111,6 +118,21 @@ function criarAcoes(get: () => AppState, set: (fn: (s: AppState) => AppState) =>
         consultas: s.consultas.map((c) => (c.data === data && c.status === 'aguardando' ? { ...c, confirmacaoReenviadaEm: em } : c)),
       }))
       return pendentes.length
+    },
+    adicionarEspera(nova: NovaEspera): Resultado {
+      const s = get()
+      const preferencia = nova.preferencia.trim()
+      if (!nova.pacienteId || !nova.procedimentoId) return { ok: false, erro: 'Escolha o paciente e o procedimento.' }
+      if (!preferencia) return { ok: false, erro: 'Diga a preferência de horário, por exemplo "Qualquer manhã".' }
+      const repetida = s.espera.find((e) => e.pacienteId === nova.pacienteId && e.procedimentoId === nova.procedimentoId)
+      if (repetida) {
+        const pac = s.pacientes.find((p) => p.id === nova.pacienteId)
+        const proc = s.procedimentos.find((p) => p.id === nova.procedimentoId)
+        return { ok: false, erro: `${pac?.nome ?? 'Este paciente'} já está na lista de espera para ${proc?.nome ?? 'este procedimento'} (${repetida.preferencia}).` }
+      }
+      const entrada: EntradaEspera = { id: novoId('esp'), pacienteId: nova.pacienteId, procedimentoId: nova.procedimentoId, preferencia, desde: hojeISO() }
+      set((st) => ({ ...st, espera: [...st.espera, entrada] }))
+      return { ok: true, id: entrada.id }
     },
     removerDaEspera(id: ID) {
       set((s) => ({ ...s, espera: s.espera.filter((e) => e.id !== id) }))

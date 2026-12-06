@@ -46,3 +46,5 @@
 .pedido:last-child, .espera:last-child { padding-bottom: 0; }
 
 .espera { flex-direction: row; align-items: center; justify-content: space-between; }
+
+.espera-adicionar { margin-top: var(--e3); width: 100%; justify-content: center; }
