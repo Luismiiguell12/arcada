@@ -43,6 +43,7 @@ export function FormPaciente({ nomeInicial = '', cpfInicial = '', prefixo = 'np'
   const [erro, setErro] = useState('')
 
   const id = (campo: string) => `${prefixo}-${campo}`
+  const cpfErrado = soDigitosCpf(cpf).length === 11 && !cpfValido(cpf)
 
   function alternarAlerta(tipo: TipoAlerta, marcado: boolean) {
     setAlertas((a) => {
@@ -88,13 +89,11 @@ export function FormPaciente({ nomeInicial = '', cpfInicial = '', prefixo = 'np'
           placeholder="000.000.000-00"
           value={cpf}
           onChange={(e) => { setCpf(mascaraCpf(e.target.value)); limpar() }}
-          aria-invalid={soDigitosCpf(cpf).length === 11 && !cpfValido(cpf)}
-          aria-describedby={id('cpf-ajuda')}
+          aria-invalid={cpfErrado}
+          aria-describedby={cpfErrado ? id('cpf-ajuda') : undefined}
           required
         />
-        <span id={id('cpf-ajuda')} className="campo-ajuda">
-          {soDigitosCpf(cpf).length === 11 && !cpfValido(cpf) ? 'CPF inválido: confira os números.' : 'Identifica o paciente. Não se repete.'}
-        </span>
+        {cpfErrado && <span id={id('cpf-ajuda')} className="campo-ajuda">CPF inválido: confira os números.</span>}
       </div>
       <div className="campo">
         <label htmlFor={id('tel')}>Telefone (WhatsApp)</label>
