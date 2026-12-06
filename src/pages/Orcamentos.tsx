@@ -10,6 +10,8 @@ import { brl } from '../lib/formato'
 import { Icone } from '../components/Icone'
 import { PilulaEtapa } from '../components/Pilulas'
 import { Painel } from '../components/Painel'
+import { CampoBusca } from '../components/CampoBusca'
+import { opcoesPacientes } from '../components/opcoesBusca'
 import './Orcamentos.css'
 
 export function Orcamentos() {
@@ -116,10 +118,13 @@ function NovoOrcamento({ aberto, aoFechar }: { aberto: boolean; aoFechar: () => 
       <form className="grade-form" onSubmit={enviar} noValidate>
         <div className="campo inteiro">
           <label htmlFor="no-paciente">Paciente</label>
-          <select id="no-paciente" value={pacienteId} onChange={(e) => { setPacienteId(e.target.value); setErro('') }}>
-            <option value="">Escolha o paciente</option>
-            {[...state.pacientes].sort((a, b) => a.nome.localeCompare(b.nome)).map((p) => <option key={p.id} value={p.id}>{p.nome}</option>)}
-          </select>
+          <CampoBusca
+            id="no-paciente"
+            valor={pacienteId}
+            opcoes={opcoesPacientes(state.pacientes)}
+            placeholder="Digite o nome, CPF ou telefone"
+            aoEscolher={(v) => { setPacienteId(v); setErro('') }}
+          />
         </div>
         <div className="campo inteiro">
           <label htmlFor="no-dentista">Dentista responsável</label>

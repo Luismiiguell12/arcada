@@ -14,6 +14,8 @@ import { AlertasSaude, PilulaEtapa, PilulaSituacao, PilulaStatus } from '../comp
 import { LegendaOdontograma, Odontograma } from '../components/odontograma/Odontograma'
 import { DetalheDente } from '../components/odontograma/DetalheDente'
 import { NaoEncontrada } from './NaoEncontrada'
+import { CampoBusca } from '../components/CampoBusca'
+import { opcoesDentes } from '../components/opcoesBusca'
 import './Prontuario.css'
 
 const ABAS = [
@@ -206,10 +208,13 @@ function AbaEvolucao({ paciente }: { paciente: Paciente }) {
         <form className="grade-form" onSubmit={enviar} noValidate>
           <div className="campo">
             <label htmlFor="evo-dente">Dente</label>
-            <select id="evo-dente" value={dente} onChange={(e) => setDente(e.target.value)}>
-              <option value="">Geral (sem dente)</option>
-              {TODOS_DENTES.slice().sort((a, b) => a - b).map((n) => <option key={n} value={n}>{n} · {nomeDente(n)}</option>)}
-            </select>
+            <CampoBusca
+              id="evo-dente"
+              valor={dente}
+              opcoes={opcoesDentes('Geral (sem dente)')}
+              placeholder="Número ou nome"
+              aoEscolher={setDente}
+            />
           </div>
           <div className="campo">
             <label htmlFor="evo-dentista">Dentista</label>

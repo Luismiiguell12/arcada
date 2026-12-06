@@ -2,6 +2,8 @@ import { useState, type FormEvent } from 'react'
 import { useStore } from '../../data/store'
 import { diaDaSemana, horaParaMin } from '../../lib/datas'
 import { Icone } from '../Icone'
+import { CampoBusca } from '../CampoBusca'
+import { opcoesPacientes, opcoesProcedimentos } from '../opcoesBusca'
 
 const SUGESTOES = ['Qualquer horário', 'Qualquer manhã', 'Qualquer tarde', 'Encaixe se alguém desmarcar']
 const DIAS_PLURAL = ['Domingos', 'Segundas', 'Terças', 'Quartas', 'Quintas', 'Sextas', 'Sábados']
@@ -32,7 +34,6 @@ export function FormEspera({ iniciais, aoSalvar, aoCancelar, rotuloCancelar = 'C
   const [preferencia, setPreferencia] = useState(iniciais.preferencia ?? '')
   const [erro, setErro] = useState('')
 
-  const pacientes = [...state.pacientes].sort((a, b) => a.nome.localeCompare(b.nome))
   const limpar = () => setErro('')
 
   function enviar(e: FormEvent) {
@@ -49,17 +50,23 @@ export function FormEspera({ iniciais, aoSalvar, aoCancelar, rotuloCancelar = 'C
     <form className="grade-form" onSubmit={enviar} noValidate>
       <div className="campo inteiro">
         <label htmlFor="esp-paciente">Paciente</label>
-        <select id="esp-paciente" value={pacienteId} onChange={(e) => { setPacienteId(e.target.value); limpar() }} required>
-          <option value="">Escolha o paciente</option>
-          {pacientes.map((p) => <option key={p.id} value={p.id}>{p.nome}{p.cpf ? ` · CPF ${p.cpf}` : ''}</option>)}
-        </select>
+        <CampoBusca
+          id="esp-paciente"
+          valor={pacienteId}
+          opcoes={opcoesPacientes(state.pacientes)}
+          placeholder="Digite o nome, CPF ou telefone"
+          aoEscolher={(v) => { setPacienteId(v); limpar() }}
+        />
       </div>
       <div className="campo inteiro">
         <label htmlFor="esp-proc">Procedimento</label>
-        <select id="esp-proc" value={procedimentoId} onChange={(e) => { setProcedimentoId(e.target.value); limpar() }} required>
-          <option value="">Escolha o procedimento</option>
-          {state.procedimentos.map((p) => <option key={p.id} value={p.id}>{p.nome} ({p.duracao} min)</option>)}
-        </select>
+        <CampoBusca
+          id="esp-proc"
+          valor={procedimentoId}
+          opcoes={opcoesProcedimentos(state.procedimentos)}
+          placeholder="Digite o procedimento"
+          aoEscolher={(v) => { setProcedimentoId(v); limpar() }}
+        />
       </div>
       <div className="campo inteiro">
         <label htmlFor="esp-pref">Preferência de horário</label>

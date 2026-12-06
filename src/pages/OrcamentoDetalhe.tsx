@@ -4,7 +4,7 @@ import type { Cobertura, ItemOrcamento, OpcaoLetra, Orcamento } from '../data/ty
 import { useStore } from '../data/store'
 import {
   ACAO_AVANCAR, DIAS_ALERTA_SEM_RESPOSTA, diasSemResposta, ETAPA_LABEL, ETAPAS, etapaAprovada, FORMA_LABEL,
-  nomeDente, situacaoParcela, TODOS_DENTES, totaisOpcao, totalOrcamento,
+  situacaoParcela, totaisOpcao, totalOrcamento,
 } from '../data/regras'
 import { useAgora } from '../lib/useAgora'
 import { useTitulo } from '../lib/useTitulo'
@@ -14,6 +14,8 @@ import { Icone } from '../components/Icone'
 import { AlertasSaude, PilulaEtapa, PilulaSituacao } from '../components/Pilulas'
 import { useNotificacao } from '../components/Notificacao'
 import { CondicoesPagamento } from '../components/orcamento/CondicoesPagamento'
+import { CampoBusca } from '../components/CampoBusca'
+import { opcoesDentes, opcoesProcedimentos } from '../components/opcoesBusca'
 import { NaoEncontrada } from './NaoEncontrada'
 import './OrcamentoDetalhe.css'
 
@@ -343,17 +345,23 @@ function FormItem({ orc, letra }: { orc: Orcamento; letra: OpcaoLetra }) {
       <div className="orc-form-grade">
         <div className="campo">
           <label htmlFor="fi-dente">Dente</label>
-          <select id="fi-dente" value={dente} onChange={(e) => setDente(e.target.value)}>
-            <option value="">Geral</option>
-            {TODOS_DENTES.slice().sort((a, b) => a - b).map((n) => <option key={n} value={n}>{n} · {nomeDente(n)}</option>)}
-          </select>
+          <CampoBusca
+            id="fi-dente"
+            valor={dente}
+            opcoes={opcoesDentes('Geral')}
+            placeholder="Número ou nome"
+            aoEscolher={setDente}
+          />
         </div>
         <div className="campo">
           <label htmlFor="fi-proc">Procedimento</label>
-          <select id="fi-proc" value={procedimentoId} onChange={(e) => { setProcedimentoId(e.target.value); setErro('') }}>
-            <option value="">Escolha</option>
-            {state.procedimentos.map((p) => <option key={p.id} value={p.id}>{p.nome} ({brl(p.preco)})</option>)}
-          </select>
+          <CampoBusca
+            id="fi-proc"
+            valor={procedimentoId}
+            opcoes={opcoesProcedimentos(state.procedimentos, 'preco')}
+            placeholder="Digite o procedimento"
+            aoEscolher={(v) => { setProcedimentoId(v); setErro('') }}
+          />
         </div>
         <div className="campo">
           <label htmlFor="fi-dentista">Dentista</label>

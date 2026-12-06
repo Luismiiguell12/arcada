@@ -8,6 +8,8 @@ import { Icone } from '../Icone'
 import { useNotificacao } from '../Notificacao'
 import { FormPaciente } from '../FormPaciente'
 import { FormEspera, preferenciaDoHorario } from './FormEspera'
+import { CampoBusca } from '../CampoBusca'
+import { opcoesPacientes, opcoesProcedimentos } from '../opcoesBusca'
 
 export interface ValoresIniciais {
   pacienteId?: string
@@ -39,6 +41,7 @@ export function FormAgendar({ aberto, iniciais, aoFechar, aoAgendar }: Props) {
   const [hora, setHora] = useState('')
   const [erro, setErro] = useState<string | null>(null)
   const [cadastrando, setCadastrando] = useState(false)
+  const [nomeNovo, setNomeNovo] = useState('')
   const [ocupado, setOcupado] = useState(false)
   const [paraEspera, setParaEspera] = useState(false)
 
@@ -57,7 +60,6 @@ export function FormAgendar({ aberto, iniciais, aoFechar, aoAgendar }: Props) {
   }, [aberto])
 
   const proc = state.procedimentos.find((p) => p.id === procedimentoId)
-  const pacientes = [...state.pacientes].sort((a, b) => a.nome.localeCompare(b.nome))
 
   function enviar(e: FormEvent) {
     e.preventDefault()
@@ -97,6 +99,7 @@ export function FormAgendar({ aberto, iniciais, aoFechar, aoAgendar }: Props) {
           <p className="texto-pequeno texto-suave form-agendar-aviso">Depois de cadastrar, você volta para o agendamento com o paciente já escolhido.</p>
           <FormPaciente
             prefixo="ag-np"
+            nomeInicial={nomeNovo}
             rotuloSalvar="Cadastrar e continuar"
             aoCancelar={() => setCadastrando(false)}
             aoCadastrar={(id, nome) => {
@@ -111,20 +114,30 @@ export function FormAgendar({ aberto, iniciais, aoFechar, aoAgendar }: Props) {
       <form className="grade-form" onSubmit={enviar} noValidate>
         <div className="campo inteiro">
           <label htmlFor="ag-paciente">Paciente</label>
-          <select id="ag-paciente" value={pacienteId} onChange={(e) => { setPacienteId(e.target.value); setErro(null) }} required>
-            <option value="">Escolha o paciente</option>
-            {pacientes.map((p) => <option key={p.id} value={p.id}>{p.nome}{p.cpf ? ` · CPF ${p.cpf}` : ''}</option>)}
-          </select>
-          <button type="button" className="botao-link form-agendar-novo" onClick={() => setCadastrando(true)}>
+          <CampoBusca
+            id="ag-paciente"
+            valor={pacienteId}
+            opcoes={opcoesPacientes(state.pacientes)}
+            placeholder="Digite o nome, CPF ou telefone"
+            aoEscolher={(v) => { setPacienteId(v); setErro(null) }}
+            acaoExtra={{
+              rotulo: (t) => (/\d/.test(t) ? 'Cadastrar paciente novo' : `Cadastrar "${t}" como paciente novo`),
+              aoClicar: (t) => { setNomeNovo(/\d/.test(t) ? '' : t); setCadastrando(true) },
+            }}
+          />
+          <button type="button" className="botao-link form-agendar-novo" onClick={() => { setNomeNovo(''); setCadastrando(true) }}>
             <Icone nome="mais" tamanho={16} /> Não encontrou? Cadastrar paciente novo
           </button>
         </div>
         <div className="campo inteiro">
           <label htmlFor="ag-proc">Procedimento</label>
-          <select id="ag-proc" value={procedimentoId} onChange={(e) => { setProcedimentoId(e.target.value); setErro(null) }} required>
-            <option value="">Escolha o procedimento</option>
-            {state.procedimentos.map((p) => <option key={p.id} value={p.id}>{p.nome} ({p.duracao} min)</option>)}
-          </select>
+          <CampoBusca
+            id="ag-proc"
+            valor={procedimentoId}
+            opcoes={opcoesProcedimentos(state.procedimentos)}
+            placeholder="Digite o procedimento"
+            aoEscolher={(v) => { setProcedimentoId(v); setErro(null) }}
+          />
           {proc && <span className="campo-ajuda">Duração: {proc.duracao} min · Valor de tabela: {brl(proc.preco)}</span>}
         </div>
         <div className="campo inteiro">

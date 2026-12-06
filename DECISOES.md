@@ -167,3 +167,10 @@ Observações que não mudei:
 - O cartão "Lista de espera" da Agenda ganhou o botão "Adicionar à lista de espera": paciente, procedimento e preferência de horário (texto livre, com atalhos "Qualquer horário", "Qualquer manhã", "Qualquer tarde", "Encaixe se alguém desmarcar").
 - No Agendar, quando o horário escolhido está ocupado por outra consulta, a mensagem de conflito oferece "Colocar na lista de espera". O formulário abre com paciente e procedimento do agendamento, e a preferência sugerida pelo dia e período escolhidos (ex.: "Terças à tarde"). O botão não aparece se o agendamento veio da própria lista de espera.
 - Não há entrada repetida: o mesmo paciente não entra duas vezes para o mesmo procedimento; o sistema mostra a entrada que já existe.
+
+## Escolher digitando (06/12)
+
+- Novo componente `CampoBusca` (combobox acessível): digita e a lista filtra; setas sobem e descem, Enter escolhe, Esc desiste (sem fechar o painel). A busca ignora acentos e maiúsculas, aceita partes do nome em qualquer ordem e, com 3 ou mais números, procura também por CPF e telefone.
+- Trocado nas listas longas: paciente (Agendar, Lista de espera, Novo orçamento), procedimento (Agendar, Lista de espera, itens do orçamento) e dente (itens do orçamento, nova evolução no prontuário).
+- Ficaram como lista simples as escolhas curtas: dentista (4), hora, cobertura, origem do paciente e usuário atual.
+- No Agendar, quando o nome digitado não existe, a própria lista oferece "Cadastrar "nome" como paciente novo", que abre o cadastro com o nome preenchido.
