@@ -4,9 +4,11 @@ import { useStore } from '../data/store'
 import { FORMA_LABEL, situacaoParcela, subtotalItem, type SituacaoParcela } from '../data/regras'
 import { useAgora } from '../lib/useAgora'
 import { useTitulo } from '../lib/useTitulo'
-import { diasEntre, formatarData, formatarHoraMomento, mesmoMes, nomeMes, somarDias } from '../lib/datas'
+import { diasEntre, formatarData, mesmoMes, nomeMes, somarDias } from '../lib/datas'
 import { brl, centavos, pct } from '../lib/formato'
 import { Icone } from '../components/Icone'
+import { BotaoWhatsApp } from '../components/BotaoWhatsApp'
+import { mensagens } from '../lib/whatsapp'
 import { PilulaSituacao } from '../components/Pilulas'
 import { useNotificacao } from '../components/Notificacao'
 import './Financeiro.css'
@@ -159,18 +161,19 @@ export function Financeiro() {
                             >
                               <Icone nome="check" tamanho={16} /> Registrar pagamento
                             </button>
-                            <button
-                              type="button"
-                              className="botao botao--pequeno botao--fantasma"
-                              disabled={Boolean(p.cobrancaEnviadaEm)}
-                              onClick={() => {
-                                acoes.enviarCobranca(p.id)
-                                avisar(`Cobrança enviada para ${pac?.nome ?? 'o paciente'}`)
-                              }}
-                            >
-                              <Icone nome="enviar" tamanho={16} />
-                              {p.cobrancaEnviadaEm ? `Cobrança enviada às ${formatarHoraMomento(p.cobrancaEnviadaEm)}` : 'Enviar cobrança'}
-                            </button>
+                            {pac && (
+                              <BotaoWhatsApp
+                                telefone={pac.telefone}
+                                para={pac.nome}
+                                rotulo="Enviar cobrança"
+                                enviadoEm={p.cobrancaEnviadaEm}
+                                aoEnviar={() => acoes.enviarCobranca(p.id)}
+                                mensagem={mensagens.cobranca({
+                                  paciente: pac.nome, clinica: state.clinica, descricao: p.descricao, numero: p.numero, total: p.total,
+                                  valor: p.valor, vencimento: p.vencimento, hoje,
+                                })}
+                              />
+                            )}
                           </div>
                         )}
                       </td>

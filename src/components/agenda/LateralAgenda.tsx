@@ -9,6 +9,8 @@ import type { ValoresIniciais } from './FormAgendar'
 import { FormEspera } from './FormEspera'
 import { Painel } from '../Painel'
 import { EnviarConfirmacoes } from './EnviarConfirmacoes'
+import { abrirWhatsApp, enderecoDoSistema, mensagens } from '../../lib/whatsapp'
+import { hojeISO } from '../../lib/datas'
 import './LateralAgenda.css'
 
 interface Props {
@@ -128,8 +130,18 @@ function PedidosOnline() {
                     className="botao botao--primario botao--pequeno"
                     onClick={() => {
                       const r = acoes.aprovarPedido(p.id)
-                      if (r.ok) avisar(`Consulta de ${primeiroNome(p.nome)} criada na agenda`)
-                      else setErros((e) => ({ ...e, [p.id]: r.erro }))
+                      if (!r.ok) {
+                        setErros((e) => ({ ...e, [p.id]: r.erro }))
+                        return
+                      }
+                      const proc = state.procedimentos.find((x) => x.id === motivoInfo(p.motivo).procedimentoId)
+                      const texto = mensagens.agendada({
+                        paciente: p.nome, clinica: state.clinica, procedimento: proc?.nome ?? motivoInfo(p.motivo).label,
+                        dentista: den?.nome ?? 'nossa equipe', data: p.data, hora: p.hora, hoje: hojeISO(),
+                      })
+                      avisar(`Consulta de ${primeiroNome(p.nome)} criada na agenda`, {
+                        acao: { rotulo: 'Avisar no WhatsApp', aoClicar: () => abrirWhatsApp(p.telefone, texto) },
+                      })
                     }}
                   >
                     <Icone nome="check" tamanho={16} /> Aprovar
@@ -139,7 +151,12 @@ function PedidosOnline() {
                     className="botao botao--perigo botao--pequeno"
                     onClick={() => {
                       acoes.recusarPedido(p.id)
-                      avisar(`Pedido de ${primeiroNome(p.nome)} recusado`)
+                      const texto = mensagens.pedidoRecusado({
+                        paciente: p.nome, clinica: state.clinica, data: p.data, hora: p.hora, hoje: hojeISO(), linkAgendar: enderecoDoSistema('p/agendar'),
+                      })
+                      avisar(`Pedido de ${primeiroNome(p.nome)} recusado`, {
+                        acao: { rotulo: 'Avisar no WhatsApp', aoClicar: () => abrirWhatsApp(p.telefone, texto) },
+                      })
                     }}
                   >
                     Recusar

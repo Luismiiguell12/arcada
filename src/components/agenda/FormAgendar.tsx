@@ -11,6 +11,8 @@ import { FormEspera, preferenciaDoHorario } from './FormEspera'
 import { CampoBusca } from '../CampoBusca'
 import { opcoesPacientes, opcoesProcedimentos } from '../opcoesBusca'
 import { useRemarcar } from './useRemarcar'
+import { abrirWhatsApp, mensagens } from '../../lib/whatsapp'
+import { hojeISO } from '../../lib/datas'
 
 export interface ValoresIniciais {
   pacienteId?: string
@@ -91,7 +93,13 @@ export function FormAgendar({ aberto, iniciais, aoFechar, aoAgendar }: Props) {
     }
     if (iniciais.esperaId) acoes.removerDaEspera(iniciais.esperaId)
     const pac = state.pacientes.find((p) => p.id === pacienteId)
-    avisar(`Consulta agendada para ${pac?.nome ?? 'o paciente'}`)
+    const den = state.dentistas.find((d) => d.id === dentistaId)
+    const texto = pac && mensagens.agendada({
+      paciente: pac.nome, clinica: state.clinica, procedimento: proc?.nome ?? 'consulta', dentista: den?.nome ?? 'nossa equipe', data, hora, hoje: hojeISO(),
+    })
+    avisar(`Consulta agendada para ${pac?.nome ?? 'o paciente'}`, pac && texto
+      ? { acao: { rotulo: 'Avisar no WhatsApp', aoClicar: () => abrirWhatsApp(pac.telefone, texto) } }
+      : undefined)
     aoAgendar?.(data)
     aoFechar()
   }

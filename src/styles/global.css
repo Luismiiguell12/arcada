@@ -450,3 +450,8 @@ table {
 }
 .espera-sugestao:hover { border-color: var(--linha-forte); }
 .espera-sugestao[aria-pressed='true'] { background: var(--grafite); color: var(--branco); }
+
+/* ---------- Botão do WhatsApp ---------- */
+a.botao--enviado { background: var(--menta); border-color: var(--menta); color: var(--menta-texto); }
+a.botao--enviado:hover { border-color: var(--menta-texto); }
+.botao-whatsapp-erro { color: var(--gengiva-texto); font-weight: 600; }

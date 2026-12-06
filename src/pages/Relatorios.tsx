@@ -8,6 +8,8 @@ import { useTitulo } from '../lib/useTitulo'
 import { diaMes, diasEntre, ehDiaUtil, formatarData, idade, somarDias } from '../lib/datas'
 import { brl, num, pct } from '../lib/formato'
 import { Icone } from '../components/Icone'
+import { BotaoWhatsApp } from '../components/BotaoWhatsApp'
+import { enderecoDoSistema, mensagens } from '../lib/whatsapp'
 import { useNotificacao } from '../components/Notificacao'
 import './Relatorios.css'
 
@@ -144,10 +146,9 @@ function Indicador({ titulo, valor, detalhe, fracao, alerta = false }: { titulo:
 
 function Retornos({ hoje }: { hoje: string }) {
   const { state, acoes } = useStore()
-  const avisar = useNotificacao()
   const amanha = somarDias(hoje, 1)
 
-  const itens: { chave: string; pacienteId: string; tipo: 'retorno' | 'aniversario'; texto: string }[] = []
+  const itens: { chave: string; pacienteId: string; tipo: 'retorno' | 'aniversario'; texto: string; ultima?: string }[] = []
   for (const p of state.pacientes) {
     if (p.nascimento && diaMes(p.nascimento) === diaMes(amanha)) {
       itens.push({ chave: `aniversario:${p.id}`, pacienteId: p.id, tipo: 'aniversario', texto: `Faz ${idade(p.nascimento, amanha)} anos amanhã` })
@@ -155,7 +156,7 @@ function Retornos({ hoje }: { hoje: string }) {
     const ultima = ultimaVisita(state.consultas, p.id, hoje)
     const temFutura = state.consultas.some((c) => c.pacienteId === p.id && c.data >= hoje && c.status !== 'cancelado')
     if (ultima && !temFutura && diasEntre(ultima, hoje) > DIAS_RETORNO) {
-      itens.push({ chave: `retorno:${p.id}`, pacienteId: p.id, tipo: 'retorno', texto: `Última visita em ${formatarData(ultima)} (${diasEntre(ultima, hoje)} dias)` })
+      itens.push({ chave: `retorno:${p.id}`, pacienteId: p.id, tipo: 'retorno', texto: `Última visita em ${formatarData(ultima)} (${diasEntre(ultima, hoje)} dias)`, ultima })
     }
   }
 
@@ -182,17 +183,18 @@ function Retornos({ hoje }: { hoje: string }) {
                   <Link to={`/pacientes/${i.pacienteId}`}><strong>{pac?.nome}</strong></Link>
                   <span className="texto-pequeno texto-suave">{i.tipo === 'aniversario' ? 'Aniversário' : 'Retorno'} · {i.texto}</span>
                 </div>
-                <button
-                  type="button"
-                  className={`botao botao--pequeno ${enviado ? 'botao--enviado' : ''}`}
-                  disabled={Boolean(enviado)}
-                  onClick={() => {
-                    acoes.enviarLembrete(i.chave)
-                    avisar(`Lembrete enviado para ${pac?.nome ?? 'o paciente'}`)
-                  }}
-                >
-                  {enviado ? <><Icone nome="check" tamanho={16} /> Enviado</> : <><Icone nome="enviar" tamanho={16} /> Enviar lembrete</>}
-                </button>
+                {pac && (
+                  <BotaoWhatsApp
+                    telefone={pac.telefone}
+                    para={pac.nome}
+                    rotulo={i.tipo === 'aniversario' ? 'Mandar parabéns' : 'Enviar lembrete'}
+                    enviadoEm={enviado}
+                    aoEnviar={() => acoes.enviarLembrete(i.chave)}
+                    mensagem={i.tipo === 'aniversario'
+                      ? mensagens.aniversario({ paciente: pac.nome, clinica: state.clinica, amanha: true })
+                      : mensagens.retorno({ paciente: pac.nome, clinica: state.clinica, ultimaVisita: i.ultima ?? hoje, linkAgendar: enderecoDoSistema('p/agendar') })}
+                  />
+                )}
               </li>
             )
           })}

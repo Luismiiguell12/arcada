@@ -222,3 +222,17 @@ Observações que não mudei:
 - A mensagem traz o primeiro nome, a clínica, o procedimento, o dentista, o dia e a hora, e o endereço e telefone da clínica. Dá para ver o texto antes, em "Ver mensagem".
 - Enviar ou copiar anota a hora do envio naquela consulta; o cartão mostra um ✓ ao lado de quem já recebeu e "X de Y já receberam a mensagem". A ação `reenviarConfirmacoes` foi trocada por `marcarConfirmacaoEnviada(id)`.
 - Envio automático para todos de uma vez exigiria a API paga do WhatsApp Business e um servidor; fica para a versão com back-end.
+
+## WhatsApp em todos os avisos ao paciente (06/12)
+
+- Tudo o que "enviava" algo ao paciente só anotava a hora. Agora usa o mesmo caminho da confirmação: link oficial `wa.me`, que abre o WhatsApp com a mensagem pronta (sem servidor e sem custo). Clicar anota a hora do envio; o botão vira "Enviado às HH:MM" e continua clicável para reenviar.
+- Mensagens e links ficam em `src/lib/whatsapp.ts` (`linkWhatsApp`, `abrirWhatsApp`, `enderecoDoSistema`, `mensagens.*`). O botão reutilizável é `src/components/BotaoWhatsApp.tsx`.
+- Onde entrou:
+  - Relatórios, "Retornos para chamar": lembrete de retorno (com a data da última visita e o link do agendamento online) e "Mandar parabéns" no aniversário.
+  - Financeiro: "Enviar cobrança" de cada parcela (texto muda se já venceu ou vai vencer).
+  - Orçamento: "Enviar ao paciente" manda o link do orçamento para o paciente aprovar. "Copiar link" continua.
+  - Agenda, pedidos online: ao aprovar ou recusar, o aviso na tela traz "Avisar no WhatsApp" (confirmação do horário ou convite para escolher outro).
+  - Agendar consulta: o aviso "Consulta agendada" traz "Avisar no WhatsApp" com dia, hora e dentista.
+  - Confirmações do dia: já estava feito; passou a usar a mesma biblioteca.
+- Os links levam o endereço do próprio sistema (ex.: `…/arcada/p/agendar` no GitHub Pages), então funcionam no site publicado.
+- Remarcação pelo arraste continua só com "Desfazer" no aviso (o aviso tem lugar para uma ação); avisar o paciente da remarcação fica para depois.

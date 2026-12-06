@@ -1,39 +1,11 @@
 import { useState } from 'react'
 import type { Consulta } from '../../data/types'
 import { useStore } from '../../data/store'
-import { formatarDataCurta, formatarHoraMomento, nomeDiaLongo } from '../../lib/datas'
-import { primeiroNome } from '../../lib/formato'
+import { formatarHoraMomento } from '../../lib/datas'
+import { linkWhatsApp, mensagens } from '../../lib/whatsapp'
 import { Painel } from '../Painel'
 import { Icone } from '../Icone'
 import { useNotificacao } from '../Notificacao'
-
-/** Texto do pedido de confirmação que vai para o WhatsApp do paciente. */
-export function mensagemConfirmacao(opcoes: {
-  paciente: string
-  clinica: { nome: string; endereco: string; telefone: string }
-  procedimento: string
-  dentista: string
-  data: string
-  hora: string
-  hoje: string
-}): string {
-  const { paciente, clinica, procedimento, dentista, data, hora, hoje } = opcoes
-  const quando = data === hoje ? `hoje (${formatarDataCurta(data)})` : `${nomeDiaLongo(data)}, ${formatarDataCurta(data)}`
-  return [
-    `Olá, ${primeiroNome(paciente)}! Aqui é da ${clinica.nome}.`,
-    `Sua consulta de ${procedimento.toLowerCase()} com ${dentista} está marcada para ${quando} às ${hora}.`,
-    'Você confirma a presença? Responda SIM para confirmar ou nos avise se precisar remarcar.',
-    `${clinica.endereco} · ${clinica.telefone}`,
-  ].join('\n\n')
-}
-
-/** Link do WhatsApp (wa.me) com a mensagem pronta. Telefones brasileiros sem o 55 ganham o código do país. */
-export function linkWhatsApp(telefone: string, texto: string): string | null {
-  const digitos = telefone.replace(/\D/g, '')
-  if (digitos.length < 10) return null
-  const numero = digitos.length <= 11 ? `55${digitos}` : digitos
-  return `https://wa.me/${numero}?text=${encodeURIComponent(texto)}`
-}
 
 interface Props {
   aberto: boolean
@@ -57,7 +29,7 @@ export function EnviarConfirmacoes({ aberto, dia, hoje, aoFechar }: Props) {
     const pac = state.pacientes.find((p) => p.id === c.pacienteId)
     const proc = state.procedimentos.find((p) => p.id === c.procedimentoId)
     const den = state.dentistas.find((d) => d.id === c.dentistaId)
-    return mensagemConfirmacao({
+    return mensagens.confirmacao({
       paciente: pac?.nome ?? '', clinica: state.clinica, procedimento: proc?.nome ?? 'consulta', dentista: den?.nome ?? 'o dentista',
       data: c.data, hora: c.hora, hoje,
     })

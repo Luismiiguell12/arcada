@@ -11,6 +11,8 @@ import { useTitulo } from '../lib/useTitulo'
 import { formatarData, formatarDataCurta, formatarMomento } from '../lib/datas'
 import { brl, novoId } from '../lib/formato'
 import { Icone } from '../components/Icone'
+import { BotaoWhatsApp } from '../components/BotaoWhatsApp'
+import { mensagens } from '../lib/whatsapp'
 import { AlertasSaude, PilulaEtapa, PilulaSituacao } from '../components/Pilulas'
 import { useNotificacao } from '../components/Notificacao'
 import { CondicoesPagamento } from '../components/orcamento/CondicoesPagamento'
@@ -44,7 +46,7 @@ export function OrcamentoDetalhe() {
   async function copiarLink() {
     try {
       await navigator.clipboard.writeText(linkPaciente)
-      avisar('Link copiado. Cole no WhatsApp do paciente.')
+      avisar('Link copiado')
     } catch {
       window.prompt('Copie o link para o paciente:', linkPaciente)
     }
@@ -64,8 +66,18 @@ export function OrcamentoDetalhe() {
           </p>
         </div>
         <div className="linha-acoes">
+          {pac && !semItens && (
+            <BotaoWhatsApp
+              telefone={pac.telefone}
+              para={pac.nome}
+              pequeno={false}
+              primario
+              rotulo="Enviar ao paciente"
+              mensagem={mensagens.orcamento({ paciente: pac.nome, clinica: state.clinica, numero: orc.numero, link: linkPaciente })}
+            />
+          )}
           <button type="button" className="botao" onClick={copiarLink} disabled={semItens}>
-            <Icone nome="copiar" tamanho={18} /> Copiar link para o paciente
+            <Icone nome="copiar" tamanho={18} /> Copiar link
           </button>
           <a className="botao" href={caminhoPaciente} target="_blank" rel="noopener" aria-disabled={semItens}>
             <Icone nome="externo" tamanho={18} /> Abrir como paciente
