@@ -42,6 +42,8 @@ export type OrigemPaciente =
 export interface Paciente {
   id: ID
   nome: string
+  /** 000.000.000-00. Identifica o paciente; pode faltar em quem veio do agendamento online. */
+  cpf?: string
   nascimento: DataISO
   telefone: string
   email?: string

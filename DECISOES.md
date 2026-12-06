@@ -154,3 +154,10 @@ Observações que não mudei:
 - No Agendar, o link "Não encontrou? Cadastrar paciente novo" troca o painel pelo formulário de cadastro (sem abrir um segundo painel por cima) e, ao salvar, volta ao agendamento com o paciente já escolhido.
 - Campos: nome completo e telefone obrigatórios; nascimento, convênio (em branco = particular), origem, e-mail e alertas de saúde opcionais. O telefone ganha máscara enquanto se digita.
 - Recusa cadastro repetido com a mesma regra já usada nos pedidos online (mesmo nome, ou mesmos 8 últimos dígitos do telefone), mostrando quem é o paciente existente.
+
+## CPF como chave do paciente (06/12)
+
+- O cadastro pede CPF (obrigatório), com máscara 000.000.000-00 e conferência dos dígitos verificadores. Dois pacientes nunca têm o mesmo CPF; nome e telefone podem se repetir (homônimos, família com o mesmo telefone).
+- Os pacientes de exemplo ganharam CPFs fictícios válidos. Os dados salvos no navegador passaram para a versão 2: quem já tinha dados (versão 1) mantém tudo e só recebe os CPFs dos pacientes de exemplo.
+- O campo continua opcional no tipo, porque quem chega pelo agendamento online (aprovação de pedido) é criado sem CPF; o prontuário mostra "Não informado". Ainda não existe edição de paciente para completar depois.
+- A busca de Pacientes aceita CPF (só números ou com pontuação). Se o CPF não existir, o botão abre o cadastro com ele preenchido. No Agendar, a lista mostra o CPF ao lado do nome para separar homônimos.

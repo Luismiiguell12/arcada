@@ -6,6 +6,7 @@ import { useAgora } from '../lib/useAgora'
 import { useTitulo } from '../lib/useTitulo'
 import { formatarData, formatarDataCurta, idade } from '../lib/datas'
 import { iniciais, normalizar } from '../lib/formato'
+import { soDigitosCpf } from '../lib/cpf'
 import { Icone } from '../components/Icone'
 import { AlertasSaude } from '../components/Pilulas'
 import { Painel } from '../components/Painel'
@@ -22,12 +23,16 @@ export function Pacientes() {
   const navegar = useNavigate()
   const avisar = useNotificacao()
 
+  // Só números (com ou sem pontuação): busca pelo CPF
+  const buscaPorCpf = /^[\d.\-\s]+$/.test(busca.trim())
+
   const lista = useMemo(() => {
     const termo = normalizar(busca)
+    const digitos = buscaPorCpf ? soDigitosCpf(busca) : ''
     return [...state.pacientes]
-      .filter((p) => !termo || normalizar(p.nome).includes(termo))
+      .filter((p) => !termo || (digitos ? soDigitosCpf(p.cpf ?? '').includes(digitos) : normalizar(p.nome).includes(termo)))
       .sort((a, b) => a.nome.localeCompare(b.nome))
-  }, [state.pacientes, busca])
+  }, [state.pacientes, busca, buscaPorCpf])
 
   return (
     <div className="pagina">
@@ -44,7 +49,8 @@ export function Pacientes() {
       <Painel aberto={cadastrando} titulo="Cadastrar paciente" aoFechar={() => setCadastrando(false)}>
         {cadastrando && (
           <FormPaciente
-            nomeInicial={lista.length === 0 ? busca : ''}
+            nomeInicial={lista.length === 0 && !buscaPorCpf ? busca : ''}
+            cpfInicial={lista.length === 0 && buscaPorCpf ? busca : ''}
             aoCancelar={() => setCadastrando(false)}
             aoCadastrar={(id, nome) => {
               setCadastrando(false)
@@ -58,11 +64,11 @@ export function Pacientes() {
       <div className="superficie">
         <div className="busca">
           <Icone nome="busca" tamanho={20} />
-          <label htmlFor="busca-paciente" className="visualmente-oculto">Buscar paciente por nome</label>
+          <label htmlFor="busca-paciente" className="visualmente-oculto">Buscar paciente por nome ou CPF</label>
           <input
             id="busca-paciente"
             type="search"
-            placeholder="Buscar por nome"
+            placeholder="Buscar por nome ou CPF"
             value={busca}
             onChange={(e) => setBusca(e.target.value)}
             autoComplete="off"
@@ -74,7 +80,7 @@ export function Pacientes() {
           <div className="vazio">
             <p>Nenhum paciente encontrado para "{busca}".</p>
             <button type="button" className="botao" onClick={() => setCadastrando(true)}>
-              <Icone nome="mais" tamanho={18} /> Cadastrar "{busca.trim()}"
+              <Icone nome="mais" tamanho={18} /> {buscaPorCpf ? 'Cadastrar paciente com este CPF' : `Cadastrar "${busca.trim()}"`}
             </button>
           </div>
         ) : (

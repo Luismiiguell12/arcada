@@ -4,6 +4,7 @@ import { useStore } from '../data/store'
 import { ALERTA_LABEL } from '../data/regras'
 import { useAgora } from '../lib/useAgora'
 import { Icone } from './Icone'
+import { cpfValido, mascaraCpf, soDigitosCpf } from '../lib/cpf'
 
 const ORIGENS: OrigemPaciente[] = ['Indicação', 'Instagram', 'Google', 'Convênio', 'Fachada', 'Agendamento online']
 const TIPOS_ALERTA = Object.keys(ALERTA_LABEL) as TipoAlerta[]
@@ -20,6 +21,7 @@ export function mascaraTelefone(valor: string): string {
 
 interface Props {
   nomeInicial?: string
+  cpfInicial?: string
   /** Prefixo dos ids dos campos, para não repetir quando há dois formulários na tela. */
   prefixo?: string
   rotuloSalvar?: string
@@ -27,10 +29,11 @@ interface Props {
   aoCancelar: () => void
 }
 
-export function FormPaciente({ nomeInicial = '', prefixo = 'np', rotuloSalvar = 'Cadastrar paciente', aoCadastrar, aoCancelar }: Props) {
+export function FormPaciente({ nomeInicial = '', cpfInicial = '', prefixo = 'np', rotuloSalvar = 'Cadastrar paciente', aoCadastrar, aoCancelar }: Props) {
   const { acoes } = useStore()
   const { hoje } = useAgora()
   const [nome, setNome] = useState(nomeInicial)
+  const [cpf, setCpf] = useState(mascaraCpf(cpfInicial))
   const [telefone, setTelefone] = useState('')
   const [nascimento, setNascimento] = useState('')
   const [email, setEmail] = useState('')
@@ -57,7 +60,7 @@ export function FormPaciente({ nomeInicial = '', prefixo = 'np', rotuloSalvar = 
       return
     }
     const r = acoes.cadastrarPaciente({
-      nome, telefone, nascimento, email, convenio, origem,
+      nome, cpf, telefone, nascimento, email, convenio, origem,
       alertas: (Object.entries(alertas) as [TipoAlerta, string][]).map(([tipo, descricao]) => ({
         tipo, descricao: descricao.trim() || ALERTA_LABEL[tipo],
       })),
@@ -76,6 +79,22 @@ export function FormPaciente({ nomeInicial = '', prefixo = 'np', rotuloSalvar = 
       <div className="campo inteiro">
         <label htmlFor={id('nome')}>Nome completo</label>
         <input id={id('nome')} value={nome} onChange={(e) => { setNome(e.target.value); limpar() }} autoComplete="off" required />
+      </div>
+      <div className="campo">
+        <label htmlFor={id('cpf')}>CPF</label>
+        <input
+          id={id('cpf')}
+          inputMode="numeric"
+          placeholder="000.000.000-00"
+          value={cpf}
+          onChange={(e) => { setCpf(mascaraCpf(e.target.value)); limpar() }}
+          aria-invalid={soDigitosCpf(cpf).length === 11 && !cpfValido(cpf)}
+          aria-describedby={id('cpf-ajuda')}
+          required
+        />
+        <span id={id('cpf-ajuda')} className="campo-ajuda">
+          {soDigitosCpf(cpf).length === 11 && !cpfValido(cpf) ? 'CPF inválido: confira os números.' : 'Identifica o paciente. Não se repete.'}
+        </span>
       </div>
       <div className="campo">
         <label htmlFor={id('tel')}>Telefone (WhatsApp)</label>

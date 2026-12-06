@@ -12,6 +12,7 @@ import {
 } from './regras'
 import { hojeISO } from '../lib/datas'
 import { novoId } from '../lib/formato'
+import { cpfValido, mascaraCpf, soDigitosCpf } from '../lib/cpf'
 
 const CHAVE = 'arcada:dados'
 
@@ -21,6 +22,11 @@ function carregar(): AppState {
     if (bruto) {
       const dados = JSON.parse(bruto) as AppState
       if (dados.versao === VERSAO_DADOS) return dados
+      if (dados.versao === 1) {
+        // A versão 1 não tinha CPF: completa os pacientes de exemplo e mantém o resto dos dados.
+        const cpfs = new Map(gerarDadosExemplo().pacientes.map((p) => [p.id, p.cpf]))
+        return { ...dados, versao: VERSAO_DADOS, pacientes: dados.pacientes.map((p) => ({ ...p, cpf: p.cpf ?? cpfs.get(p.id) })) }
+      }
     }
   } catch {
     // localStorage indisponível ou dados corrompidos: começa com os dados de exemplo
@@ -50,6 +56,7 @@ export interface NovaConsulta {
 
 export interface NovoPaciente {
   nome: string
+  cpf: string
   telefone: string
   /** '' quando não informado. */
   nascimento: string
@@ -136,11 +143,15 @@ function criarAcoes(get: () => AppState, set: (fn: (s: AppState) => AppState) =>
       const nome = dados.nome.trim().replace(/\s+/g, ' ')
       const telefone = dados.telefone.trim()
       if (nome.split(' ').length < 2) return { ok: false, erro: 'Digite o nome completo (nome e sobrenome).' }
+      if (!soDigitosCpf(dados.cpf)) return { ok: false, erro: 'Digite o CPF do paciente.' }
+      if (!cpfValido(dados.cpf)) return { ok: false, erro: 'CPF inválido. Confira os números digitados.' }
       if (telefone.replace(/\D/g, '').length < 10) return { ok: false, erro: 'Digite o telefone com DDD, por exemplo (79) 99999-0000.' }
-      const repetido = encontrarPacientePorNomeOuTelefone(get(), nome, telefone)
-      if (repetido) return { ok: false, erro: `Já existe um paciente com esse nome ou telefone: ${repetido.nome}.` }
+      // O CPF é a chave do paciente: dois cadastros nunca têm o mesmo.
+      const cpf = mascaraCpf(dados.cpf)
+      const repetido = get().pacientes.find((p) => p.cpf && soDigitosCpf(p.cpf) === soDigitosCpf(cpf))
+      if (repetido) return { ok: false, erro: `Este CPF já está cadastrado para ${repetido.nome}.` }
       const paciente: Paciente = {
-        id: novoId('pac'), nome, telefone, nascimento: dados.nascimento,
+        id: novoId('pac'), nome, cpf, telefone, nascimento: dados.nascimento,
         email: dados.email.trim() || undefined,
         convenio: dados.convenio.trim() || null,
         origem: dados.origem, alertas: dados.alertas, criadoEm: hojeISO(),

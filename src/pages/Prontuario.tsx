@@ -268,6 +268,7 @@ function AbaDados({ paciente, hoje }: { paciente: Paciente; hoje: string }) {
         <h2 id="dados-pessoais" className="pront-subtitulo">Dados pessoais</h2>
         <dl className="dados-lista">
           <div><dt>Nome</dt><dd>{paciente.nome}</dd></div>
+          <div><dt>CPF</dt><dd>{paciente.cpf ?? 'Não informado'}</dd></div>
           <div><dt>Nascimento</dt><dd>{paciente.nascimento ? formatarData(paciente.nascimento) : 'Não informado'}</dd></div>
           <div><dt>Telefone</dt><dd><a href={`tel:${paciente.telefone.replace(/\D/g, '')}`}>{paciente.telefone}</a></dd></div>
           <div><dt>Convênio</dt><dd>{paciente.convenio ?? 'Particular'}</dd></div>

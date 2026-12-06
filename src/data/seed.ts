@@ -8,8 +8,9 @@ import {
   ehDiaUtil, hojeISO, inicioDoMes, minParaHora, minutosAgora, proximosDiasUteis, somarDias,
 } from '../lib/datas'
 import { gerarParcelas } from './regras'
+import { completarCpf } from '../lib/cpf'
 
-export const VERSAO_DADOS = 1
+export const VERSAO_DADOS = 2
 
 export const CLINICA = {
   nome: 'Odonto Sempre+',
@@ -70,20 +71,20 @@ export function gerarDadosExemplo(agora: Date = new Date()): AppState {
   const nascCamila = `1994-${amanha.slice(5)}`
 
   const pacientes: Paciente[] = [
-    { id: 'pac_maria', nome: 'Maria José Santos', nascimento: '1961-04-12', telefone: '(79) 99812-4410', convenio: 'Unimed Odonto', origem: 'Convênio', alertas: [{ tipo: 'hipertensao', descricao: 'Hipertensão controlada (losartana)' }], criadoEm: d(-420) },
-    { id: 'pac_joao', nome: 'João Pedro Oliveira', nascimento: '1988-09-30', telefone: '(79) 99654-2201', convenio: null, origem: 'Instagram', alertas: [{ tipo: 'alergia', descricao: 'Alergia a penicilina' }], criadoEm: d(-200) },
-    { id: 'pac_ana', nome: 'Ana Clara Menezes', nascimento: '1996-02-17', telefone: '(79) 99133-0987', convenio: 'Hapvida Odonto', origem: 'Indicação', alertas: [{ tipo: 'gestante', descricao: 'Gestante, 5º mês' }], criadoEm: d(-90) },
-    { id: 'pac_antonio', nome: 'Antônio Carlos Andrade', nascimento: '1955-11-03', telefone: '(79) 99877-5512', convenio: null, origem: 'Indicação', alertas: [{ tipo: 'anticoagulante', descricao: 'Usa varfarina (anticoagulante)' }, { tipo: 'hipertensao', descricao: 'Hipertensão' }], criadoEm: d(-300) },
-    { id: 'pac_luiza', nome: 'Luiza Fontes Barreto', nascimento: '1990-06-21', telefone: '(79) 99702-3345', convenio: null, origem: 'Instagram', alertas: [], criadoEm: d(-60) },
-    { id: 'pac_francisco', nome: 'Francisco das Chagas Lima', nascimento: '1949-01-08', telefone: '(79) 99611-7788', convenio: 'Unimed Odonto', origem: 'Fachada', alertas: [{ tipo: 'marcapasso', descricao: 'Usa marcapasso (evitar bisturi elétrico)' }], criadoEm: d(-500) },
-    { id: 'pac_beatriz', nome: 'Beatriz Prado Teles', nascimento: '2009-08-14', telefone: '(79) 99520-6634', convenio: null, origem: 'Google', alertas: [], criadoEm: d(-40) },
-    { id: 'pac_gabriel', nome: 'Gabriel Souza Rocha', nascimento: '1999-12-01', telefone: '(79) 99403-1120', convenio: null, origem: 'Instagram', alertas: [], criadoEm: d(-150) },
-    { id: 'pac_josefa', nome: 'Josefa Nunes Cardoso', nascimento: '1958-03-25', telefone: '(79) 99388-4501', convenio: 'Amil Dental', origem: 'Convênio', alertas: [{ tipo: 'hipertensao', descricao: 'Hipertensão' }], criadoEm: d(-700) },
-    { id: 'pac_rafael', nome: 'Rafael Mendonça Góis', nascimento: '1985-07-09', telefone: '(79) 99277-9032', convenio: null, origem: 'Google', alertas: [], criadoEm: d(-600) },
-    { id: 'pac_camila', nome: 'Camila Vieira Dantas', nascimento: nascCamila, telefone: '(79) 99165-2278', convenio: 'Hapvida Odonto', origem: 'Indicação', alertas: [], criadoEm: d(-250) },
-    { id: 'pac_pedro', nome: 'Pedro Henrique Batista', nascimento: '2001-05-19', telefone: '(79) 99054-6617', convenio: null, origem: 'Instagram', alertas: [], criadoEm: d(-120) },
-    { id: 'pac_larissa', nome: 'Larissa Freitas Machado', nascimento: '1992-10-11', telefone: '(79) 98943-2290', convenio: null, origem: 'Fachada', alertas: [{ tipo: 'alergia', descricao: 'Alergia a látex' }], criadoEm: d(-800) },
-    { id: 'pac_thiago', nome: 'Thiago Alves Carvalho', nascimento: '1979-04-02', telefone: '(79) 98832-7745', convenio: null, origem: 'Google', alertas: [], criadoEm: d(-30) },
+    { id: 'pac_maria', nome: 'Maria José Santos', cpf: completarCpf('052318774'), nascimento: '1961-04-12', telefone: '(79) 99812-4410', convenio: 'Unimed Odonto', origem: 'Convênio', alertas: [{ tipo: 'hipertensao', descricao: 'Hipertensão controlada (losartana)' }], criadoEm: d(-420) },
+    { id: 'pac_joao', nome: 'João Pedro Oliveira', cpf: completarCpf('318640295'), nascimento: '1988-09-30', telefone: '(79) 99654-2201', convenio: null, origem: 'Instagram', alertas: [{ tipo: 'alergia', descricao: 'Alergia a penicilina' }], criadoEm: d(-200) },
+    { id: 'pac_ana', nome: 'Ana Clara Menezes', cpf: completarCpf('764209331'), nascimento: '1996-02-17', telefone: '(79) 99133-0987', convenio: 'Hapvida Odonto', origem: 'Indicação', alertas: [{ tipo: 'gestante', descricao: 'Gestante, 5º mês' }], criadoEm: d(-90) },
+    { id: 'pac_antonio', nome: 'Antônio Carlos Andrade', cpf: completarCpf('021957468'), nascimento: '1955-11-03', telefone: '(79) 99877-5512', convenio: null, origem: 'Indicação', alertas: [{ tipo: 'anticoagulante', descricao: 'Usa varfarina (anticoagulante)' }, { tipo: 'hipertensao', descricao: 'Hipertensão' }], criadoEm: d(-300) },
+    { id: 'pac_luiza', nome: 'Luiza Fontes Barreto', cpf: completarCpf('539712604'), nascimento: '1990-06-21', telefone: '(79) 99702-3345', convenio: null, origem: 'Instagram', alertas: [], criadoEm: d(-60) },
+    { id: 'pac_francisco', nome: 'Francisco das Chagas Lima', cpf: completarCpf('004621873'), nascimento: '1949-01-08', telefone: '(79) 99611-7788', convenio: 'Unimed Odonto', origem: 'Fachada', alertas: [{ tipo: 'marcapasso', descricao: 'Usa marcapasso (evitar bisturi elétrico)' }], criadoEm: d(-500) },
+    { id: 'pac_beatriz', nome: 'Beatriz Prado Teles', cpf: completarCpf('871245390'), nascimento: '2009-08-14', telefone: '(79) 99520-6634', convenio: null, origem: 'Google', alertas: [], criadoEm: d(-40) },
+    { id: 'pac_gabriel', nome: 'Gabriel Souza Rocha', cpf: completarCpf('643018257'), nascimento: '1999-12-01', telefone: '(79) 99403-1120', convenio: null, origem: 'Instagram', alertas: [], criadoEm: d(-150) },
+    { id: 'pac_josefa', nome: 'Josefa Nunes Cardoso', cpf: completarCpf('013578942'), nascimento: '1958-03-25', telefone: '(79) 99388-4501', convenio: 'Amil Dental', origem: 'Convênio', alertas: [{ tipo: 'hipertensao', descricao: 'Hipertensão' }], criadoEm: d(-700) },
+    { id: 'pac_rafael', nome: 'Rafael Mendonça Góis', cpf: completarCpf('258036714'), nascimento: '1985-07-09', telefone: '(79) 99277-9032', convenio: null, origem: 'Google', alertas: [], criadoEm: d(-600) },
+    { id: 'pac_camila', nome: 'Camila Vieira Dantas', cpf: completarCpf('417290586'), nascimento: nascCamila, telefone: '(79) 99165-2278', convenio: 'Hapvida Odonto', origem: 'Indicação', alertas: [], criadoEm: d(-250) },
+    { id: 'pac_pedro', nome: 'Pedro Henrique Batista', cpf: completarCpf('905163428'), nascimento: '2001-05-19', telefone: '(79) 99054-6617', convenio: null, origem: 'Instagram', alertas: [], criadoEm: d(-120) },
+    { id: 'pac_larissa', nome: 'Larissa Freitas Machado', cpf: completarCpf('386514027'), nascimento: '1992-10-11', telefone: '(79) 98943-2290', convenio: null, origem: 'Fachada', alertas: [{ tipo: 'alergia', descricao: 'Alergia a látex' }], criadoEm: d(-800) },
+    { id: 'pac_thiago', nome: 'Thiago Alves Carvalho', cpf: completarCpf('172849365'), nascimento: '1979-04-02', telefone: '(79) 98832-7745', convenio: null, origem: 'Google', alertas: [], criadoEm: d(-30) },
   ]
 
   const consultas: Consulta[] = []

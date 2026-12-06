@@ -95,7 +95,7 @@ export function FormAgendar({ aberto, iniciais, aoFechar, aoAgendar }: Props) {
           <label htmlFor="ag-paciente">Paciente</label>
           <select id="ag-paciente" value={pacienteId} onChange={(e) => { setPacienteId(e.target.value); setErro(null) }} required>
             <option value="">Escolha o paciente</option>
-            {pacientes.map((p) => <option key={p.id} value={p.id}>{p.nome}</option>)}
+            {pacientes.map((p) => <option key={p.id} value={p.id}>{p.nome}{p.cpf ? ` · CPF ${p.cpf}` : ''}</option>)}
           </select>
           <button type="button" className="botao-link form-agendar-novo" onClick={() => setCadastrando(true)}>
             <Icone nome="mais" tamanho={16} /> Não encontrou? Cadastrar paciente novo
