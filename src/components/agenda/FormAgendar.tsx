@@ -6,6 +6,7 @@ import { brl } from '../../lib/formato'
 import { Painel } from '../Painel'
 import { Icone } from '../Icone'
 import { useNotificacao } from '../Notificacao'
+import { FormPaciente } from '../FormPaciente'
 
 export interface ValoresIniciais {
   pacienteId?: string
@@ -36,6 +37,7 @@ export function FormAgendar({ aberto, iniciais, aoFechar, aoAgendar }: Props) {
   const [data, setData] = useState('')
   const [hora, setHora] = useState('')
   const [erro, setErro] = useState<string | null>(null)
+  const [cadastrando, setCadastrando] = useState(false)
 
   useEffect(() => {
     if (!aberto) return
@@ -45,6 +47,7 @@ export function FormAgendar({ aberto, iniciais, aoFechar, aoAgendar }: Props) {
     setData(iniciais.data)
     setHora(iniciais.hora ?? '09:00')
     setErro(null)
+    setCadastrando(false)
     // Só reinicia ao abrir o formulário
   }, [aberto])
 
@@ -70,7 +73,23 @@ export function FormAgendar({ aberto, iniciais, aoFechar, aoAgendar }: Props) {
   }
 
   return (
-    <Painel aberto={aberto} titulo="Agendar consulta" aoFechar={aoFechar}>
+    <Painel aberto={aberto} titulo={cadastrando ? 'Cadastrar paciente' : 'Agendar consulta'} aoFechar={aoFechar}>
+      {cadastrando ? (
+        <>
+          <p className="texto-pequeno texto-suave form-agendar-aviso">Depois de cadastrar, você volta para o agendamento com o paciente já escolhido.</p>
+          <FormPaciente
+            prefixo="ag-np"
+            rotuloSalvar="Cadastrar e continuar"
+            aoCancelar={() => setCadastrando(false)}
+            aoCadastrar={(id, nome) => {
+              setPacienteId(id)
+              setErro(null)
+              setCadastrando(false)
+              avisar(`${nome} cadastrado`)
+            }}
+          />
+        </>
+      ) : (
       <form className="grade-form" onSubmit={enviar} noValidate>
         <div className="campo inteiro">
           <label htmlFor="ag-paciente">Paciente</label>
@@ -78,6 +97,9 @@ export function FormAgendar({ aberto, iniciais, aoFechar, aoAgendar }: Props) {
             <option value="">Escolha o paciente</option>
             {pacientes.map((p) => <option key={p.id} value={p.id}>{p.nome}</option>)}
           </select>
+          <button type="button" className="botao-link form-agendar-novo" onClick={() => setCadastrando(true)}>
+            <Icone nome="mais" tamanho={16} /> Não encontrou? Cadastrar paciente novo
+          </button>
         </div>
         <div className="campo inteiro">
           <label htmlFor="ag-proc">Procedimento</label>
@@ -117,6 +139,7 @@ export function FormAgendar({ aberto, iniciais, aoFechar, aoAgendar }: Props) {
           <button type="button" className="botao" onClick={aoFechar}>Cancelar</button>
         </div>
       </form>
+      )}
     </Painel>
   )
 }

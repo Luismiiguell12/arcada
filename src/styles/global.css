@@ -373,3 +373,65 @@ table {
   flex-wrap: wrap;
   gap: 6px;
 }
+
+/* ---------- Cadastro de paciente ---------- */
+.form-paciente-alertas {
+  border: 0;
+  padding: 0;
+  margin: 0;
+  gap: var(--e3);
+}
+.form-paciente-alertas > legend {
+  font-size: var(--t-sm);
+  font-weight: 500;
+  padding: 0;
+  margin-bottom: 6px;
+}
+.form-paciente-checks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--e2);
+}
+.form-paciente-check {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: var(--alvo);
+  padding: 0 12px;
+  border: 1px solid var(--linha-forte);
+  border-radius: var(--raio-pilula);
+  font-size: var(--t-sm);
+  cursor: pointer;
+}
+.campo .form-paciente-check input {
+  width: 18px;
+  min-height: 0;
+  height: 18px;
+  padding: 0;
+  accent-color: var(--grafite);
+}
+.form-paciente-check:has(input:checked) {
+  border-color: var(--grafite);
+  background: var(--esmalte);
+}
+
+.vazio .botao { margin-top: var(--e3); }
+
+.botao-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  align-self: flex-start;
+  min-height: 32px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--gengiva-texto);
+  font-size: var(--t-sm);
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+.botao-link:hover { color: var(--grafite); }
+.form-agendar-aviso { margin: 0 0 var(--e4); }

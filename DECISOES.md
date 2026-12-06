@@ -147,3 +147,10 @@ Observações que não mudei:
 - Adicionei a configuração `arcada-build` ao `.claude/launch.json` (`vite preview` na porta 4173) para testar a versão final.
 - O passo a passo está em `PUBLICAR.md`. Não publiquei nada: a conta e o envio ficam com o dono do projeto.
 - GitHub Pages: o site fica numa subpasta (`/nome-do-repositorio/`). O `vite.config.ts` lê `BASE_PATH`, o `BrowserRouter` usa `import.meta.env.BASE_URL` como `basename`, e o link do paciente também. O workflow `.github/workflows/pages.yml` define `BASE_PATH` pelo nome do repositório e copia `index.html` para `404.html`, para os endereços diretos funcionarem. Testado localmente com `/arcada/` (config `arcada-pages` no launch.json).
+
+## Cadastro de pacientes (06/12)
+
+- Botão "Cadastrar paciente" na tela Pacientes; quando a busca não acha ninguém, aparece "Cadastrar \"nome\"" já com o nome preenchido. Depois de salvar, abre o prontuário do novo paciente.
+- No Agendar, o link "Não encontrou? Cadastrar paciente novo" troca o painel pelo formulário de cadastro (sem abrir um segundo painel por cima) e, ao salvar, volta ao agendamento com o paciente já escolhido.
+- Campos: nome completo e telefone obrigatórios; nascimento, convênio (em branco = particular), origem, e-mail e alertas de saúde opcionais. O telefone ganha máscara enquanto se digita.
+- Recusa cadastro repetido com a mesma regra já usada nos pedidos online (mesmo nome, ou mesmos 8 últimos dígitos do telefone), mostrando quem é o paciente existente.

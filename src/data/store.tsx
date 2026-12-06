@@ -3,8 +3,8 @@
 // troque `carregar`/`salvar` e as ações abaixo por chamadas HTTP, mantendo a mesma interface.
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import type {
-  AppState, Consulta, EstadoDente, FormaPagamento, ID, MotivoOnline, OpcaoLetra, Orcamento, Paciente, PedidoAgendamento,
-  StatusConsulta,
+  AppState, Consulta, EstadoDente, FormaPagamento, ID, MotivoOnline, OpcaoLetra, Orcamento, OrigemPaciente, Paciente, PedidoAgendamento,
+  StatusConsulta, AlertaSaude,
 } from './types'
 import { gerarDadosExemplo, VERSAO_DADOS } from './seed'
 import {
@@ -46,6 +46,18 @@ export interface NovaConsulta {
   procedimentoId: ID
   data: string
   hora: string
+}
+
+export interface NovoPaciente {
+  nome: string
+  telefone: string
+  /** '' quando não informado. */
+  nascimento: string
+  email: string
+  /** '' = particular. */
+  convenio: string
+  origem: OrigemPaciente
+  alertas: AlertaSaude[]
 }
 
 export interface NovoPedido {
@@ -119,6 +131,22 @@ function criarAcoes(get: () => AppState, set: (fn: (s: AppState) => AppState) =>
       const final = { ...r.estado, pedidos: s.pedidos.map((p) => (p.id === id ? { ...p, status: 'aprovado' as const } : p)) }
       set(() => final)
       return { ok: true, id: r.id }
+    },
+    cadastrarPaciente(dados: NovoPaciente): Resultado {
+      const nome = dados.nome.trim().replace(/\s+/g, ' ')
+      const telefone = dados.telefone.trim()
+      if (nome.split(' ').length < 2) return { ok: false, erro: 'Digite o nome completo (nome e sobrenome).' }
+      if (telefone.replace(/\D/g, '').length < 10) return { ok: false, erro: 'Digite o telefone com DDD, por exemplo (79) 99999-0000.' }
+      const repetido = encontrarPacientePorNomeOuTelefone(get(), nome, telefone)
+      if (repetido) return { ok: false, erro: `Já existe um paciente com esse nome ou telefone: ${repetido.nome}.` }
+      const paciente: Paciente = {
+        id: novoId('pac'), nome, telefone, nascimento: dados.nascimento,
+        email: dados.email.trim() || undefined,
+        convenio: dados.convenio.trim() || null,
+        origem: dados.origem, alertas: dados.alertas, criadoEm: hojeISO(),
+      }
+      set((s) => ({ ...s, pacientes: [...s.pacientes, paciente] }))
+      return { ok: true, id: paciente.id }
     },
     recusarPedido(id: ID) {
       set((s) => ({ ...s, pedidos: s.pedidos.map((p) => (p.id === id ? { ...p, status: 'recusado' as const } : p)) }))
