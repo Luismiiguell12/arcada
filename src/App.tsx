@@ -8,6 +8,7 @@ import { Prontuario } from './pages/Prontuario'
 import { Orcamentos } from './pages/Orcamentos'
 import { OrcamentoDetalhe } from './pages/OrcamentoDetalhe'
 import { Financeiro } from './pages/Financeiro'
+import { Caixa } from './pages/Caixa'
 import { Relatorios } from './pages/Relatorios'
 import { Configuracoes } from './pages/Configuracoes'
 import { SeuDia } from './pages/SeuDia'
@@ -43,6 +44,7 @@ export function App() {
           <Route path="pacientes/:id" element={<Prontuario />} />
           <Route path="orcamentos" element={<Orcamentos />} />
           <Route path="orcamentos/:id" element={<OrcamentoDetalhe />} />
+          <Route path="caixa" element={<Caixa />} />
           <Route path="financeiro" element={<Financeiro />} />
           <Route path="relatorios" element={<Relatorios />} />
           <Route path="configuracoes" element={<Configuracoes />} />

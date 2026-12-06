@@ -21,6 +21,8 @@ interface Props {
   /** Botão no fim da lista, ex.: cadastrar paciente com o nome digitado. */
   acaoExtra?: { rotulo: (termo: string) => string; aoClicar: (termo: string) => void }
   invalido?: boolean
+  /** Esvazia o campo depois de escolher (para adicionar vários itens seguidos). */
+  limparAoEscolher?: boolean
 }
 
 const LIMITE = 60
@@ -37,7 +39,7 @@ function combina(opcao: OpcaoBusca, termo: string, digitos: string): boolean {
  * Campo de escolha em que dá para digitar e filtrar (padrão "combobox" com lista).
  * Setas sobem e descem, Enter escolhe, Esc desiste.
  */
-export function CampoBusca({ id, valor, opcoes, aoEscolher, placeholder = 'Digite para buscar', acaoExtra, invalido }: Props) {
+export function CampoBusca({ id, valor, opcoes, aoEscolher, placeholder = 'Digite para buscar', acaoExtra, invalido, limparAoEscolher = false }: Props) {
   const idLista = useId()
   const escolhida = opcoes.find((o) => o.valor === valor)
   const [texto, setTexto] = useState(escolhida?.rotulo ?? '')
@@ -79,7 +81,7 @@ export function CampoBusca({ id, valor, opcoes, aoEscolher, placeholder = 'Digit
 
   function escolher(opcao: OpcaoBusca) {
     aoEscolher(opcao.valor)
-    setTexto(opcao.rotulo)
+    setTexto(limparAoEscolher ? '' : opcao.rotulo)
     setEditando(false)
     setAberto(false)
   }

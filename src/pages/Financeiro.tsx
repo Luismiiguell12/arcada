@@ -1,11 +1,11 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { useStore } from '../data/store'
-import { FORMA_LABEL, situacaoParcela, type SituacaoParcela } from '../data/regras'
+import { FORMA_LABEL, situacaoParcela, subtotalItem, type SituacaoParcela } from '../data/regras'
 import { useAgora } from '../lib/useAgora'
 import { useTitulo } from '../lib/useTitulo'
 import { diasEntre, formatarData, formatarHoraMomento, mesmoMes, nomeMes, somarDias } from '../lib/datas'
-import { brl, pct } from '../lib/formato'
+import { brl, centavos, pct } from '../lib/formato'
 import { Icone } from '../components/Icone'
 import { PilulaSituacao } from '../components/Pilulas'
 import { useNotificacao } from '../components/Notificacao'
@@ -31,7 +31,9 @@ export function Financeiro() {
   const [filtro, setFiltro] = useState<Filtro>('aberto')
 
   // ---- Números do mês ----
-  const recebido = state.parcelas.filter((p) => p.pagoEm && mesmoMes(p.pagoEm, hoje)).reduce((s, p) => s + p.valor, 0)
+  // Parcelas de orçamento pagas + vendas do Caixa no mês (convênio fica de fora: o dinheiro vem depois, do convênio)
+  const recebidoCaixa = state.vendas.filter((v) => mesmoMes(v.data, hoje) && v.forma !== 'convenio').reduce((s, v) => s + v.total, 0)
+  const recebido = centavos(state.parcelas.filter((p) => p.pagoEm && mesmoMes(p.pagoEm, hoje)).reduce((s, p) => s + p.valor, 0) + recebidoCaixa)
   const aReceber = state.parcelas
     .filter((p) => !p.pagoEm && p.vencimento >= hoje && mesmoMes(p.vencimento, hoje))
     .reduce((s, p) => s + p.valor, 0)
@@ -51,13 +53,19 @@ export function Financeiro() {
       ? (b.p.pagoEm ?? '').localeCompare(a.p.pagoEm ?? '')
       : a.p.vencimento.localeCompare(b.p.vencimento)))
 
-  // ---- Produção por dentista (consultas concluídas nos últimos 30 dias) ----
+  // ---- Produção por dentista (últimos 30 dias) ----
+  // Conta o que foi cobrado no Caixa (pelo dentista de cada item) e, para as consultas
+  // concluídas que ainda não passaram pelo Caixa, o valor de tabela do procedimento.
   const inicio = somarDias(hoje, -30)
+  const vendas30 = state.vendas.filter((v) => v.data > inicio && v.data <= hoje)
+  const consultasCobradas = new Set(state.vendas.map((v) => v.consultaId).filter(Boolean))
   const producao = state.dentistas.map((d) => {
-    const valor = state.consultas
-      .filter((c) => c.dentistaId === d.id && c.status === 'concluido' && c.data > inicio && c.data <= hoje)
+    const doCaixa = vendas30.flatMap((v) => v.itens).filter((i) => i.dentistaId === d.id).reduce((s, i) => s + subtotalItem(i), 0)
+    const semCaixa = state.consultas
+      .filter((c) => c.dentistaId === d.id && c.status === 'concluido' && c.data > inicio && c.data <= hoje && !consultasCobradas.has(c.id))
       .reduce((s, c) => s + (state.procedimentos.find((p) => p.id === c.procedimentoId)?.preco ?? 0), 0)
-    return { dentista: d, valor, repasse: valor * d.repasse }
+    const valor = centavos(doCaixa + semCaixa)
+    return { dentista: d, valor, doCaixa: centavos(doCaixa), repasse: valor * d.repasse }
   })
   const maiorProducao = Math.max(1, ...producao.map((x) => x.valor))
   const totalProducao = producao.reduce((s, x) => s + x.valor, 0)
@@ -79,6 +87,7 @@ export function Financeiro() {
         <div className="fin-numero">
           <span className="fin-rotulo">Recebido no mês</span>
           <strong className="numero">{brl(recebido)}</strong>
+          {recebidoCaixa > 0 && <span className="fin-detalhe texto-suave">{brl(recebidoCaixa)} pelo <Link to="/caixa">Caixa</Link></span>}
         </div>
         <div className="fin-numero">
           <span className="fin-rotulo">A receber no mês</span>
@@ -176,9 +185,9 @@ export function Financeiro() {
         <div className="fin-lateral">
           <section className="superficie" aria-labelledby="fin-prod">
             <h2 id="fin-prod" className="fin-titulo">Produção por dentista</h2>
-            <p className="texto-pequeno texto-suave fin-subtitulo">Consultas concluídas nos últimos 30 dias, pelo valor de tabela.</p>
+            <p className="texto-pequeno texto-suave fin-subtitulo">Últimos 30 dias: vendas do Caixa e consultas concluídas ainda não cobradas (pelo valor de tabela).</p>
             <ul className="fin-producao">
-              {producao.map(({ dentista, valor, repasse }) => (
+              {producao.map(({ dentista, valor, doCaixa, repasse }) => (
                 <li key={dentista.id}>
                   <div className="fin-prod-linha">
                     <strong>{dentista.nome}</strong>
@@ -187,7 +196,7 @@ export function Financeiro() {
                   <div className="barra-trilho" aria-hidden="true">
                     <div className="barra-preenchimento" style={{ width: `${(valor / maiorProducao) * 100}%` }} />
                   </div>
-                  <p className="texto-pequeno texto-suave">Repasse de {pct(dentista.repasse)}: <span className="numero fin-repasse">{brl(repasse)}</span></p>
+                  <p className="texto-pequeno texto-suave">Repasse de {pct(dentista.repasse)}: <span className="numero fin-repasse">{brl(repasse)}</span>{doCaixa > 0 ? <> · {brl(doCaixa)} pelo Caixa</> : null}</p>
                 </li>
               ))}
             </ul>

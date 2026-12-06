@@ -2,15 +2,15 @@
 // Para trocar os dados da clínica, edite CLINICA, DENTISTAS e PROCEDIMENTOS abaixo.
 import type {
   AppState, Consulta, Dentista, ItemOrcamento, Odontograma, Orcamento, Paciente, Parcela,
-  Procedimento, RegistroDente, StatusConsulta,
+  Procedimento, RegistroDente, StatusConsulta, FormaVenda, ItemVenda, Venda,
 } from './types'
 import {
-  ehDiaUtil, hojeISO, inicioDoMes, minParaHora, minutosAgora, proximosDiasUteis, somarDias,
+  ehDiaUtil, hojeISO, horaParaMin, inicioDoMes, minParaHora, minutosAgora, proximosDiasUteis, somarDias,
 } from '../lib/datas'
 import { gerarParcelas } from './regras'
 import { completarCpf } from '../lib/cpf'
 
-export const VERSAO_DADOS = 2
+export const VERSAO_DADOS = 3
 
 export const CLINICA = {
   nome: 'Odonto Sempre+',
@@ -352,5 +352,73 @@ export function gerarDadosExemplo(agora: Date = new Date()): AppState {
     pedidos,
     lembretes: {},
     pesquisas,
+    vendas: vendasDeExemplo(consultas, pacientes, hoje),
   }
+}
+
+/**
+ * Vendas de exemplo do Caixa, montadas a partir das consultas concluídas
+ * (hoje e nos dois dias anteriores) e de uma venda com dois dentistas.
+ * Também é usada para completar dados salvos de versões antigas.
+ */
+export function vendasDeExemplo(consultas: Consulta[], pacientes: Paciente[], hoje: string): Venda[] {
+  const momento = (dia: string, hora: string) => new Date(`${dia}T${hora}:00-03:00`).toISOString()
+  const preco = (id: string) => PROCEDIMENTOS.find((p) => p.id === id)
+  const formas: FormaVenda[] = ['pix', 'credito', 'debito', 'dinheiro', 'pix', 'transferencia']
+  const vendas: Venda[] = []
+  let n = 0
+
+  const dias = [somarDias(hoje, -2), somarDias(hoje, -1), hoje]
+  for (const dia of dias) {
+    const doDia = consultas
+      .filter((c) => c.data === dia && c.status === 'concluido')
+      .sort((a, b) => a.hora.localeCompare(b.hora))
+    // Hoje, a última consulta concluída fica sem cobrança, para aparecer em "Concluídas hoje, ainda sem cobrança"
+    const concluidas = dia === hoje ? doDia.slice(0, Math.max(0, doDia.length - 1)) : doDia.slice(0, 3)
+    for (const c of concluidas) {
+      const proc = preco(c.procedimentoId)
+      const pac = pacientes.find((p) => p.id === c.pacienteId)
+      if (!proc || !pac) continue
+      const forma: FormaVenda = pac.convenio && n % 3 === 0 ? 'convenio' : formas[n % formas.length]!
+      n++
+      const fim = minParaHora(Math.min(horaParaMin(c.hora) + c.duracao + 5, 18 * 60 + 30))
+      vendas.push({
+        id: `ven_${n}`,
+        numero: n,
+        pacienteId: c.pacienteId,
+        consultaId: c.id,
+        itens: [{ id: `ven_${n}_1`, procedimentoId: proc.id, descricao: proc.nome, quantidade: 1, valorUnitario: proc.preco, dentistaId: c.dentistaId }],
+        total: proc.preco,
+        forma,
+        parcelas: forma === 'credito' ? 3 : 1,
+        data: dia,
+        em: momento(dia, fim),
+        recebidoPor: 'Recepção (Júlia)',
+      })
+    }
+  }
+
+  // Uma venda com serviços de dois dentistas e um item manual
+  if (pacientes.some((p) => p.id === 'pac_luiza')) {
+    n++
+    const itens: ItemVenda[] = [
+      { id: `ven_${n}_1`, procedimentoId: 'proc_limpeza', descricao: 'Limpeza', quantidade: 1, valorUnitario: 180, dentistaId: 'den_karolyni' },
+      { id: `ven_${n}_2`, procedimentoId: 'proc_restauracao', descricao: 'Restauração em resina', quantidade: 2, valorUnitario: 250, dentistaId: 'den_evellyn' },
+      { id: `ven_${n}_3`, descricao: 'Kit de escovação (escova + fio)', quantidade: 1, valorUnitario: 35, dentistaId: 'den_karolyni' },
+    ]
+    vendas.push({
+      id: `ven_${n}`,
+      numero: n,
+      pacienteId: 'pac_luiza',
+      itens,
+      total: itens.reduce((s, i) => s + i.quantidade * i.valorUnitario, 0),
+      forma: 'credito',
+      parcelas: 2,
+      data: somarDias(hoje, -1),
+      em: momento(somarDias(hoje, -1), '17:40'),
+      recebidoPor: 'Recepção (Júlia)',
+    })
+  }
+
+  return vendas.sort((a, b) => a.em.localeCompare(b.em)).map((v, i) => ({ ...v, numero: i + 1 }))
 }

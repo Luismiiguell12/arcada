@@ -3,11 +3,11 @@ import { Link, useParams, useSearchParams } from 'react-router-dom'
 import type { Paciente } from '../data/types'
 import { useStore } from '../data/store'
 import {
-  ESTADO_DENTE_LABEL, faltasDoPaciente, nomeDente, situacaoParcela, TODOS_DENTES, totalOrcamento, ultimaVisita,
+  ESTADO_DENTE_LABEL, faltasDoPaciente, FORMA_VENDA_LABEL, nomeDente, situacaoParcela, TODOS_DENTES, totalOrcamento, ultimaVisita,
 } from '../data/regras'
 import { useAgora, useMidia, MIDIA_CELULAR } from '../lib/useAgora'
 import { useTitulo } from '../lib/useTitulo'
-import { formatarData, formatarDataCurta, formatarMomento, idade } from '../lib/datas'
+import { formatarData, formatarDataCurta, formatarHoraMomento, formatarMomento, idade } from '../lib/datas'
 import { brl } from '../lib/formato'
 import { Icone } from '../components/Icone'
 import { AlertasSaude, PilulaEtapa, PilulaSituacao, PilulaStatus } from '../components/Pilulas'
@@ -266,6 +266,8 @@ function AbaDados({ paciente, hoje }: { paciente: Paciente; hoje: string }) {
   const orcamentos = state.orcamentos.filter((o) => o.pacienteId === paciente.id)
   const parcelas = state.parcelas.filter((p) => p.pacienteId === paciente.id).sort((a, b) => a.vencimento.localeCompare(b.vencimento))
   const ultima = ultimaVisita(state.consultas, paciente.id, hoje)
+  const vendas = state.vendas.filter((v) => v.pacienteId === paciente.id).sort((a, b) => b.em.localeCompare(a.em))
+  const nomeDentista = (id: string) => state.dentistas.find((d) => d.id === id)?.nome ?? ''
 
   return (
     <div className="pront-dados">
@@ -323,6 +325,33 @@ function AbaDados({ paciente, hoje }: { paciente: Paciente; hoje: string }) {
                 <span>{p.descricao} · {p.numero}/{p.total} · {formatarDataCurta(p.vencimento)}</span>
                 <PilulaSituacao situacao={situacaoParcela(p, hoje)} />
                 <span className="numero">{brl(p.valor)}</span>
+              </li>
+            ))}
+          </ul>
+        )}
+      </section>
+
+      <section className="superficie" aria-labelledby="dados-caixa">
+        <div className="secao-titulo">
+          <h2 id="dados-caixa" className="pront-subtitulo">Pagamentos no caixa ({vendas.length})</h2>
+          <Link to="/caixa" className="botao botao--pequeno">
+            <Icone nome="recibo" tamanho={16} /> Abrir o caixa
+          </Link>
+        </div>
+        {vendas.length === 0 ? <p className="texto-pequeno texto-suave">Nenhum pagamento no caixa.</p> : (
+          <ul className="lista-separada">
+            {vendas.map((v) => (
+              <li key={v.id} className="dados-venda">
+                <div className="dados-venda-cab">
+                  <span className="numero texto-pequeno">{formatarData(v.data)} · {formatarHoraMomento(v.em)} · nº {v.numero}</span>
+                  <strong className="numero">{brl(v.total)}</strong>
+                </div>
+                <span className="texto-pequeno">
+                  {v.itens.map((i) => `${i.quantidade > 1 ? `${i.quantidade}× ` : ''}${i.descricao} (${nomeDentista(i.dentistaId)})`).join(' · ')}
+                </span>
+                <span className="texto-pequeno texto-suave">
+                  {FORMA_VENDA_LABEL[v.forma]}{v.forma === 'credito' && v.parcelas > 1 ? ` em ${v.parcelas}x` : ''} · recebido por {v.recebidoPor}
+                </span>
               </li>
             ))}
           </ul>

@@ -1,0 +1,235 @@
+.caixa-corpo {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 380px;
+  gap: var(--e4);
+  align-items: start;
+}
+
+.caixa-titulo { font-size: var(--t-md); }
+.caixa-subtitulo { font-size: var(--t-sm); font-weight: 600; margin: 0; }
+
+/* ---------- Consultas para cobrar ---------- */
+.caixa-pendentes { margin-bottom: var(--e4); }
+.caixa-pendentes .caixa-titulo { margin-bottom: var(--e3); }
+.caixa-pendentes-lista {
+  display: flex;
+  gap: var(--e2);
+  overflow-x: auto;
+  padding-bottom: 4px;
+}
+.caixa-pendente {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  min-width: 200px;
+  padding: var(--e3);
+  border: 1px solid var(--linha-forte);
+  border-radius: var(--raio-md);
+  background: var(--branco);
+  text-align: left;
+  cursor: pointer;
+}
+.caixa-pendente:hover { border-color: var(--grafite); }
+.caixa-pendente--ativa { border-color: var(--grafite); box-shadow: inset 0 0 0 1px var(--grafite); background: var(--esmalte); }
+
+/* ---------- Nova venda ---------- */
+.caixa-venda { display: flex; flex-direction: column; gap: var(--e4); }
+.caixa-venda .secao-titulo { margin-bottom: 0; }
+
+.caixa-bloco {
+  display: flex;
+  flex-direction: column;
+  gap: var(--e3);
+  padding-top: var(--e4);
+  border-top: 1px solid var(--linha);
+}
+
+.caixa-origem {
+  display: flex;
+  align-items: center;
+  gap: var(--e2);
+  margin: 0;
+  padding: var(--e2) var(--e3);
+  border-radius: var(--raio-sm);
+  background: var(--menta);
+  color: var(--menta-texto);
+}
+.caixa-origem--aviso { background: var(--ambar); color: var(--ambar-texto); }
+
+.caixa-itens-topo {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--e3);
+  flex-wrap: wrap;
+}
+.caixa-dentista-topo { width: min(100%, 300px); }
+
+.caixa-vazio { margin: 0; padding: var(--e3); border: 1px dashed var(--linha-forte); border-radius: var(--raio-sm); }
+
+.caixa-itens { display: flex; flex-direction: column; gap: var(--e2); }
+.caixa-item {
+  display: grid;
+  grid-template-columns: minmax(0, 1.4fr) minmax(130px, 1fr) auto 110px 100px auto;
+  align-items: end;
+  gap: var(--e3);
+  padding: var(--e3);
+  border: 1px solid var(--linha);
+  border-radius: var(--raio-md);
+  background: var(--esmalte);
+}
+.caixa-item-desc { display: flex; flex-direction: column; gap: 2px; align-self: center; min-width: 0; }
+.caixa-item-desc strong { font-size: var(--t-sm); overflow-wrap: anywhere; }
+.caixa-item .campo > label,
+.caixa-item .campo > .campo-rotulo { font-size: var(--t-xs); color: var(--texto-suave); }
+.caixa-item select[aria-invalid='true'],
+.caixa-item input[aria-invalid='true'],
+.campo input[aria-invalid='true'] { border-color: var(--gengiva); box-shadow: 0 0 0 1px var(--gengiva); }
+
+.caixa-qtd {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  min-height: var(--alvo);
+  border: 1px solid var(--linha-forte);
+  border-radius: var(--raio-sm);
+  background: var(--branco);
+}
+.caixa-qtd .botao-icone { width: 36px; height: 40px; font-size: 1.125rem; }
+.caixa-qtd .numero { min-width: 22px; text-align: center; font-weight: 600; }
+
+.caixa-item-sub { display: flex; flex-direction: column; align-items: flex-end; gap: 6px; padding-bottom: 10px; }
+.caixa-item-remover { align-self: center; color: var(--texto-suave); }
+.caixa-item-remover:hover { color: var(--gengiva-texto); }
+
+.caixa-adicionar {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr);
+  gap: var(--e4);
+  align-items: start;
+}
+.caixa-manual {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 110px auto;
+  align-items: end;
+  gap: var(--e2);
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.caixa-manual legend { font-size: var(--t-sm); font-weight: 500; padding: 0; margin-bottom: 6px; }
+.caixa-manual .campo > label { font-size: var(--t-xs); color: var(--texto-suave); }
+.caixa-manual .botao { min-height: var(--alvo); }
+.caixa-manual-erro { grid-column: 1 / -1; margin: 0; }
+
+/* ---------- Pagamento ---------- */
+.caixa-formas { margin: 0; padding: 0; border: 0; }
+.caixa-formas legend { margin-bottom: var(--e2); padding: 0; }
+.caixa-formas-opcoes { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--e2); }
+.caixa-forma {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: var(--e2);
+  min-height: var(--alvo);
+  padding: 0 var(--e3);
+  border: 1px solid var(--linha-forte);
+  border-radius: var(--raio-sm);
+  background: var(--branco);
+  font-size: var(--t-sm);
+  font-weight: 500;
+  cursor: pointer;
+}
+.caixa-forma input { accent-color: var(--grafite); width: 18px; height: 18px; margin: 0; }
+.caixa-forma--marcada { border-color: var(--grafite); box-shadow: inset 0 0 0 1px var(--grafite); background: var(--esmalte); }
+.caixa-forma:has(input:focus-visible) { box-shadow: var(--foco); }
+.caixa-parcelas { max-width: 320px; }
+.caixa-falta { color: var(--gengiva-texto); font-weight: 600; }
+
+/* ---------- Total ---------- */
+.caixa-total {
+  padding: var(--e4);
+  border-radius: var(--raio-md);
+  background: var(--grafite);
+  color: var(--esmalte);
+}
+.caixa-total-linha { display: flex; align-items: baseline; justify-content: space-between; gap: var(--e3); }
+.caixa-total-linha span { font-size: var(--t-sm); }
+.caixa-total-linha strong { font-size: var(--t-xl); font-weight: 600; letter-spacing: -0.01em; }
+.caixa-total-detalhe { margin: 4px 0 0; color: var(--filme-suave); }
+.caixa-total .caixa-por-dentista { margin-top: var(--e3); padding-top: var(--e3); border-top: 1px solid rgb(255 255 255 / 0.18); }
+
+.caixa-por-dentista { display: flex; flex-direction: column; gap: 4px; }
+.caixa-por-dentista li { display: flex; justify-content: space-between; gap: var(--e3); }
+
+.caixa-confirmar { min-height: 52px; font-size: var(--t-md); }
+.caixa-quem { margin: calc(-1 * var(--e2)) 0 0; text-align: center; }
+
+/* ---------- Recibo ---------- */
+.caixa-recibo { display: flex; flex-direction: column; gap: var(--e4); min-width: min(440px, 100%); }
+.caixa-recibo-ok {
+  display: flex;
+  align-items: center;
+  gap: var(--e3);
+  margin: 0;
+  padding: var(--e3) var(--e4);
+  border-radius: var(--raio-md);
+  background: var(--menta);
+  color: var(--menta-texto);
+}
+.caixa-recibo-ok strong { font-size: var(--t-lg); }
+.caixa-recibo-dados { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--e3); margin: 0; }
+.caixa-recibo-dados dt { color: var(--texto-suave); font-size: var(--t-xs); }
+.caixa-recibo-dados dd { margin: 0; font-weight: 500; }
+.caixa-recibo-itens { display: flex; flex-direction: column; gap: 6px; padding: var(--e3) 0; border-top: 1px solid var(--linha); border-bottom: 1px solid var(--linha); }
+.caixa-recibo-itens li { display: flex; justify-content: space-between; gap: var(--e3); }
+.caixa-recibo-acoes { justify-content: flex-end; }
+
+/* ---------- Histórico ---------- */
+.caixa-historico { display: flex; flex-direction: column; gap: var(--e4); }
+.caixa-filtros { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--e3); }
+.caixa-resumo { display: flex; flex-direction: column; gap: var(--e4); padding: var(--e4); border-radius: var(--raio-md); background: var(--esmalte); }
+.caixa-resumo-total { display: flex; flex-direction: column; gap: 2px; }
+.caixa-resumo-total strong { font-size: var(--t-xl); font-weight: 600; }
+.caixa-resumo-grupos { display: grid; gap: var(--e4); }
+.caixa-resumo-grupos .caixa-subtitulo { margin-bottom: var(--e2); }
+
+.caixa-vendas { display: flex; flex-direction: column; }
+.caixa-venda-linha { display: flex; flex-direction: column; gap: 2px; }
+.caixa-venda-cab { display: flex; justify-content: space-between; align-items: baseline; gap: var(--e2); }
+.caixa-venda-paciente { font-weight: 600; text-decoration: none; color: var(--texto); }
+.caixa-venda-paciente:hover { text-decoration: underline; }
+
+/* ---------- Telas menores ---------- */
+@media (max-width: 1100px) {
+  .caixa-corpo { grid-template-columns: 1fr; }
+  .caixa-resumo-grupos { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+@media (max-width: 760px) {
+  .caixa-item {
+    grid-template-columns: 120px minmax(0, 1fr) 44px;
+    grid-template-areas:
+      'desc desc remover'
+      'dentista dentista dentista'
+      'qtd valor valor'
+      'sub sub sub';
+    align-items: center;
+  }
+  .caixa-item-desc { flex-direction: row; flex-wrap: wrap; align-items: baseline; column-gap: var(--e2); }
+  .caixa-item-desc { grid-area: desc; }
+  .caixa-item-remover { grid-area: remover; }
+  .caixa-item-dentista { grid-area: dentista; }
+  .caixa-item-qtd { grid-area: qtd; }
+  .caixa-item-valor { grid-area: valor; }
+  .caixa-item-sub { grid-area: sub; flex-direction: row; justify-content: space-between; padding: 0; align-items: baseline; }
+
+  .caixa-adicionar { grid-template-columns: 1fr; }
+  .caixa-manual { grid-template-columns: minmax(0, 1fr) 100px; }
+  .caixa-manual .botao { grid-column: 1 / -1; }
+  .caixa-formas-opcoes { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .caixa-resumo-grupos { grid-template-columns: 1fr; }
+  .caixa-dentista-topo { width: 100%; }
+  .caixa-recibo-dados { grid-template-columns: 1fr; }
+}

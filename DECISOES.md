@@ -184,3 +184,33 @@ Observações que não mudei:
 - Se mudar o dia ou a hora de uma consulta confirmada, ela volta para "Aguardando", porque o paciente precisa confirmar o novo horário. Trocar só o dentista mantém o status.
 - Todo remanejamento mostra um aviso com "Desfazer" (7 s), que devolve a consulta exatamente como estava.
 - Assim como no agendamento, não há bloqueio para datas passadas.
+
+## Aba Caixa (06/12)
+
+**O que é:** tela `/caixa` para a recepção cobrar o paciente ao fim do atendimento. Link no menu de cima (entre Orçamentos e Financeiro) e, no celular, no menu "Mais opções".
+
+**Dados**
+- Novo tipo `Venda` (paciente, consulta de origem opcional, itens, total, forma, parcelas, data no fuso da clínica, momento, quem recebeu) e `ItemVenda` (procedimento opcional, descrição, quantidade, valor unitário, dentista). Fica em `state.vendas`.
+- Ação `registrarVenda` no store. Ela valida com `validarVenda` (regras.ts), numera em sequência (nº 1, 2, 3…), grava `recebidoPor` com o usuário atual e data/hora do momento.
+- Regras puras em `regras.ts`: `FORMAS_VENDA`, `FORMA_VENDA_LABEL`, `subtotalItem`, `totalItens`, `totalPorDentista`, `validarVenda`, `lerValor` ("1.500,50" e "1500.5"). Valores arredondados para centavos.
+- Dados salvos passaram para a versão 3. Quem tinha a versão 1 ou 2 mantém tudo e ganha vendas de exemplo montadas a partir das próprias consultas concluídas (`vendasDeExemplo`).
+- Vendas de exemplo: consultas concluídas de hoje e dos dois dias anteriores, de dentistas diferentes, em formas variadas, mais uma venda de ontem com dois dentistas e um item manual. A última consulta concluída de hoje fica sem cobrança de propósito, para a demonstração mostrar o atalho "Concluídas hoje, ainda sem cobrança".
+
+**Tela**
+- Paciente com busca digitando (nome, CPF ou telefone).
+- Itens: serviço da tabela (já vem com o valor; repetir o mesmo serviço com o mesmo dentista soma a quantidade) ou item manual (descrição e valor livres). Quantidade com − e +, valor unitário editável (para desconto), remover item.
+- Cada item tem o campo "Dentista", obrigatório. O seletor "Dentista que recebe" no topo aplica o dentista a todos os itens e vira o padrão dos próximos; se os itens tiverem dentistas diferentes, ele mostra "Vários dentistas".
+- Formas: Pix, débito, crédito (1 a 12 parcelas, com o valor de cada uma), dinheiro (campo opcional de valor recebido, que calcula o troco), transferência e convênio (mostra o convênio do paciente ou avisa que não tem).
+- Total na hora; com mais de um dentista, mostra também o total de cada um.
+- Confirmar mostra um recibo (nº, data e hora, forma, quem recebeu, itens com dentista e total por dentista) com "Nova venda" e "Ver no prontuário".
+- Histórico: vendas do dia (dá para escolher outro dia), total, total por forma e por dentista, e filtro por dentista. Com filtro, cada venda conta só a parte daquele dentista e mostra o total da venda ao lado.
+
+**Ligações com o resto**
+- Consulta: no painel da consulta (Agenda e Seu dia), consultas na cadeira ou concluídas ganham "Cobrar no caixa", que abre `/caixa?consulta=…` com paciente, procedimento, valor e dentista da consulta. Se a consulta já foi cobrada, o painel mostra o nº da venda e o Caixa avisa em vez de preencher de novo.
+- No topo do Caixa aparecem as consultas concluídas hoje que ainda não foram cobradas, para cobrar com um clique.
+- Prontuário: a aba Dados ganhou "Pagamentos no caixa" com as vendas do paciente.
+- Financeiro, "Produção por dentista": soma as vendas do Caixa (pelo dentista de cada item) e, para não contar duas vezes, só soma pelo valor de tabela as consultas concluídas que **não** passaram pelo Caixa.
+- Financeiro, "Recebido no mês": passou a incluir as vendas do Caixa, menos as de convênio (esse dinheiro vem depois, do convênio). Não foi pedido, mas sem isso o dinheiro recebido no Caixa não apareceria em lugar nenhum do resumo do mês.
+- O `CampoBusca` ganhou a opção `limparAoEscolher`, para adicionar vários serviços seguidos.
+
+**Fora do escopo:** cancelar/estornar venda, imprimir recibo, fechamento de caixa (sangria e conferência do dinheiro) e repasse automático aos dentistas.

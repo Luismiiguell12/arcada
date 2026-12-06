@@ -207,6 +207,41 @@ export interface RespostaPesquisa {
   data: DataISO
 }
 
+// ---------- Caixa ----------
+
+export type FormaVenda = 'pix' | 'debito' | 'credito' | 'dinheiro' | 'transferencia' | 'convenio'
+
+export interface ItemVenda {
+  id: ID
+  /** Vazio quando é um item manual. */
+  procedimentoId?: ID
+  descricao: string
+  quantidade: number
+  /** Valor de uma unidade, em reais. */
+  valorUnitario: number
+  /** Dentista que recebe por este item. */
+  dentistaId: ID
+}
+
+export interface Venda {
+  id: ID
+  /** Número sequencial para o recibo. */
+  numero: number
+  pacienteId: ID
+  /** Consulta que originou a cobrança, quando houver. */
+  consultaId?: ID
+  itens: ItemVenda[]
+  total: number
+  forma: FormaVenda
+  /** Só no crédito: em quantas vezes. */
+  parcelas: number
+  /** Dia da venda no fuso da clínica. */
+  data: DataISO
+  em: MomentoISO
+  /** Usuário que recebeu (o usuário atual no momento da venda). */
+  recebidoPor: string
+}
+
 export interface AppState {
   versao: number
   /** Dia em que os dados de exemplo foram gerados. */
@@ -229,4 +264,5 @@ export interface AppState {
   /** Lembretes enviados, chave `${tipo}:${pacienteId}` -> momento. */
   lembretes: Record<string, MomentoISO>
   pesquisas: RespostaPesquisa[]
+  vendas: Venda[]
 }

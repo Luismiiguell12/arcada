@@ -17,6 +17,7 @@ const NAV_COMPUTADOR: ItemNav[] = [
   { para: '/agenda', rotulo: 'Agenda', icone: 'agenda' },
   { para: '/pacientes', rotulo: 'Pacientes', icone: 'pacientes' },
   { para: '/orcamentos', rotulo: 'Orçamentos', icone: 'orcamentos' },
+  { para: '/caixa', rotulo: 'Caixa', icone: 'recibo' },
   { para: '/financeiro', rotulo: 'Financeiro', icone: 'financeiro' },
   { para: '/relatorios', rotulo: 'Relatórios', icone: 'relatorios' },
 ]
@@ -29,6 +30,7 @@ const NAV_CELULAR: ItemNav[] = [
 ]
 
 const NAV_MAIS: ItemNav[] = [
+  { para: '/caixa', rotulo: 'Caixa', icone: 'recibo' },
   { para: '/agenda', rotulo: 'Agenda completa', icone: 'agenda' },
   { para: '/financeiro', rotulo: 'Financeiro', icone: 'financeiro' },
   { para: '/configuracoes', rotulo: 'Configurações', icone: 'configuracoes' },

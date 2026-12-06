@@ -153,3 +153,6 @@
 @media (max-width: 420px) {
   .aba { padding: 0 var(--e3); }
 }
+
+.dados-venda { display: flex; flex-direction: column; gap: 2px; }
+.dados-venda-cab { display: flex; justify-content: space-between; gap: var(--e3); align-items: baseline; }

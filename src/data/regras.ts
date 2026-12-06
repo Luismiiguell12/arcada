@@ -1,6 +1,6 @@
 // Regras de negócio puras (sem React). Usadas pelo store e pelas telas.
 import type {
-  AppState, Consulta, EtapaOrcamento, EstadoDente, FormaPagamento, FormaParcela, Hora, ID,
+  AppState, Consulta, EtapaOrcamento, EstadoDente, FormaPagamento, FormaParcela, FormaVenda, Hora, ID, ItemVenda,
   MotivoOnline, OpcaoOrcamento, Orcamento, Parcela, StatusConsulta, TipoAlerta,
 } from './types'
 import { diasEntre, horaParaMin, minParaHora, somarMeses } from '../lib/datas'
@@ -304,4 +304,62 @@ export function encontrarPacientePorNomeOuTelefone(state: AppState, nome: string
   return state.pacientes.find(
     (p) => normalizar(p.nome) === n || (tel.length >= 8 && p.telefone.replace(/\D/g, '').endsWith(tel.slice(-8))),
   )
+}
+
+// ---------- Caixa ----------
+
+export const FORMAS_VENDA: FormaVenda[] = ['pix', 'debito', 'credito', 'dinheiro', 'transferencia', 'convenio']
+
+export const FORMA_VENDA_LABEL: Record<FormaVenda, string> = {
+  pix: 'Pix',
+  debito: 'Cartão de débito',
+  credito: 'Cartão de crédito',
+  dinheiro: 'Dinheiro',
+  transferencia: 'Transferência',
+  convenio: 'Convênio',
+}
+
+export const MAX_PARCELAS_CREDITO = 12
+
+export function subtotalItem(i: Pick<ItemVenda, 'quantidade' | 'valorUnitario'>): number {
+  return centavos(i.quantidade * i.valorUnitario)
+}
+
+export function totalItens(itens: Pick<ItemVenda, 'quantidade' | 'valorUnitario'>[]): number {
+  return centavos(itens.reduce((s, i) => s + subtotalItem(i), 0))
+}
+
+/** Soma por dentista (só os que têm valor), na ordem do maior para o menor. */
+export function totalPorDentista(itens: Pick<ItemVenda, 'quantidade' | 'valorUnitario' | 'dentistaId'>[]): { dentistaId: ID; valor: number }[] {
+  const mapa = new Map<ID, number>()
+  for (const i of itens) {
+    if (!i.dentistaId) continue
+    mapa.set(i.dentistaId, centavos((mapa.get(i.dentistaId) ?? 0) + subtotalItem(i)))
+  }
+  return [...mapa.entries()].map(([dentistaId, valor]) => ({ dentistaId, valor })).sort((a, b) => b.valor - a.valor)
+}
+
+/** Confere uma venda antes de gravar. Devolve a mensagem de erro ou null. */
+export function validarVenda(v: { pacienteId: ID; itens: Omit<ItemVenda, 'id'>[]; forma: FormaVenda | ''; parcelas: number }): string | null {
+  if (!v.pacienteId) return 'Escolha o paciente.'
+  if (v.itens.length === 0) return 'Adicione pelo menos um item.'
+  for (const i of v.itens) {
+    if (!i.descricao.trim()) return 'Todo item precisa de descrição.'
+    if (!Number.isInteger(i.quantidade) || i.quantidade < 1) return `Quantidade inválida em "${i.descricao}".`
+    if (!(i.valorUnitario > 0)) return `Valor inválido em "${i.descricao}".`
+    if (!i.dentistaId) return `Escolha o dentista de "${i.descricao}".`
+  }
+  if (!v.forma) return 'Escolha a forma de pagamento.'
+  if (v.forma === 'credito' && (!Number.isInteger(v.parcelas) || v.parcelas < 1 || v.parcelas > MAX_PARCELAS_CREDITO)) {
+    return `No crédito, escolha de 1 a ${MAX_PARCELAS_CREDITO} parcelas.`
+  }
+  return null
+}
+
+/** "1.500,50" ou "1500.5" -> 1500.5; texto inválido -> NaN. */
+export function lerValor(texto: string): number {
+  const limpo = texto.trim().replace(/^R\$\s*/, '')
+  if (!limpo) return NaN
+  const normal = limpo.includes(',') ? limpo.replace(/\./g, '').replace(',', '.') : limpo
+  return /^\d+(\.\d{1,2})?$/.test(normal) ? Number(normal) : NaN
 }

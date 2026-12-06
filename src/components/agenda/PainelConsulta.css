@@ -28,3 +28,4 @@
 .pc-acoes .botao[aria-pressed='true']::before { content: 'Atual: '; font-weight: 400; }
 
 .pc-dica { margin-top: 6px; }
+.pc-pago { display: flex; align-items: center; gap: 6px; margin: 0; color: var(--menta-texto); font-weight: 600; }

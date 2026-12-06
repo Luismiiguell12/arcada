@@ -4,11 +4,11 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import type {
   AppState, Consulta, EstadoDente, FormaPagamento, ID, MotivoOnline, OpcaoLetra, Orcamento, OrigemPaciente, Paciente, PedidoAgendamento,
-  StatusConsulta, AlertaSaude, EntradaEspera,
+  StatusConsulta, AlertaSaude, EntradaEspera, FormaVenda, ItemVenda, Venda,
 } from './types'
-import { gerarDadosExemplo, VERSAO_DADOS } from './seed'
+import { gerarDadosExemplo, vendasDeExemplo, VERSAO_DADOS } from './seed'
 import {
-  encontrarConflito, encontrarPacientePorNomeOuTelefone, etapaAprovada, gerarParcelas, motivoInfo, proximaEtapa, validarAgendamento,
+  encontrarConflito, encontrarPacientePorNomeOuTelefone, totalItens, validarVenda, etapaAprovada, gerarParcelas, motivoInfo, proximaEtapa, validarAgendamento,
 } from './regras'
 import { hojeISO } from '../lib/datas'
 import { novoId } from '../lib/formato'
@@ -22,10 +22,12 @@ function carregar(): AppState {
     if (bruto) {
       const dados = JSON.parse(bruto) as AppState
       if (dados.versao === VERSAO_DADOS) return dados
-      if (dados.versao === 1) {
-        // A versão 1 não tinha CPF: completa os pacientes de exemplo e mantém o resto dos dados.
+      if (dados.versao === 1 || dados.versao === 2) {
+        // Atualiza dados salvos por versões antigas sem perder o que a pessoa já fez:
+        // v1 não tinha CPF; v1 e v2 não tinham o Caixa (ganham vendas de exemplo das consultas concluídas).
         const cpfs = new Map(gerarDadosExemplo().pacientes.map((p) => [p.id, p.cpf]))
-        return { ...dados, versao: VERSAO_DADOS, pacientes: dados.pacientes.map((p) => ({ ...p, cpf: p.cpf ?? cpfs.get(p.id) })) }
+        const pacientes = dados.pacientes.map((p) => ({ ...p, cpf: p.cpf ?? cpfs.get(p.id) }))
+        return { ...dados, versao: VERSAO_DADOS, pacientes, vendas: vendasDeExemplo(dados.consultas, pacientes, hojeISO()) }
       }
     }
   } catch {
@@ -72,6 +74,14 @@ export interface NovaEspera {
   pacienteId: ID
   procedimentoId: ID
   preferencia: string
+}
+
+export interface NovaVenda {
+  pacienteId: ID
+  consultaId?: ID
+  itens: Omit<ItemVenda, 'id'>[]
+  forma: FormaVenda | ''
+  parcelas: number
 }
 
 export interface NovoPedido {
@@ -337,6 +347,32 @@ function criarAcoes(get: () => AppState, set: (fn: (s: AppState) => AppState) =>
     definirUsuario(usuario: string) {
       set((s) => ({ ...s, usuarioAtual: usuario }))
     },
+    // ---------- Caixa ----------
+    /** Grava a venda com o usuário atual como quem recebeu. Data e hora são as do momento, no fuso da clínica. */
+    registrarVenda(nova: NovaVenda): Resultado & { venda?: Venda } {
+      const s = get()
+      const erro = validarVenda(nova)
+      if (erro || !nova.forma) return { ok: false, erro: erro ?? 'Escolha a forma de pagamento.' }
+      if (!s.pacientes.some((p) => p.id === nova.pacienteId)) return { ok: false, erro: 'Paciente não encontrado.' }
+      const id = novoId('ven')
+      const itens: ItemVenda[] = nova.itens.map((i, n) => ({ ...i, descricao: i.descricao.trim(), id: `${id}_${n + 1}` }))
+      const venda: Venda = {
+        id,
+        numero: s.vendas.reduce((m, v) => Math.max(m, v.numero), 0) + 1,
+        pacienteId: nova.pacienteId,
+        consultaId: nova.consultaId,
+        itens,
+        total: totalItens(itens),
+        forma: nova.forma,
+        parcelas: nova.forma === 'credito' ? nova.parcelas : 1,
+        data: hojeISO(),
+        em: agoraISO(),
+        recebidoPor: s.usuarioAtual,
+      }
+      set((st) => ({ ...st, vendas: [...st.vendas, venda] }))
+      return { ok: true, id, venda }
+    },
+
     restaurarDadosExemplo() {
       set(() => gerarDadosExemplo())
     },

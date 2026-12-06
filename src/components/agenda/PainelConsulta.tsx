@@ -8,6 +8,7 @@ import { Painel } from '../Painel'
 import { AlertasSaude, PilulaStatus } from '../Pilulas'
 import { Icone } from '../Icone'
 import { useNotificacao } from '../Notificacao'
+import { brl } from '../../lib/formato'
 import './PainelConsulta.css'
 
 const ACOES: { status: StatusConsulta; rotulo: string }[] = [
@@ -34,6 +35,7 @@ export function PainelConsulta({ consultaId, hoje, aoFechar, aoRemarcar }: Props
   const den = c && state.dentistas.find((d) => d.id === c.dentistaId)
   const proc = c && state.procedimentos.find((p) => p.id === c.procedimentoId)
   const faltas = c ? faltasDoPaciente(state.consultas, c.pacienteId) : 0
+  const venda = c ? state.vendas.find((v) => v.consultaId === c.id) : undefined
 
   return (
     <Painel
@@ -105,6 +107,22 @@ export function PainelConsulta({ consultaId, hoje, aoFechar, aoRemarcar }: Props
               ))}
             </div>
           </section>
+
+          {(c.status === 'concluido' || c.status === 'na_cadeira') && (
+            <section aria-labelledby="pc-caixa">
+              <h3 id="pc-caixa" className="pc-subtitulo">Pagamento</h3>
+              {venda ? (
+                <p className="texto-pequeno pc-pago">
+                  <Icone nome="check" tamanho={16} /> Cobrada no caixa: venda nº {venda.numero}, {brl(venda.total)}
+                </p>
+              ) : (
+                <Link to={`/caixa?consulta=${c.id}`} className="botao botao--primario botao--bloco">
+                  <Icone nome="recibo" tamanho={18} />
+                  Cobrar no caixa
+                </Link>
+              )}
+            </section>
+          )}
 
           {aoRemarcar && podeRemarcar(c) && (
             <section aria-labelledby="pc-remarcar">
