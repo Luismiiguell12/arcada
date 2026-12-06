@@ -150,14 +150,10 @@ function criarAcoes(get: () => AppState, set: (fn: (s: AppState) => AppState) =>
       }
       return r.ok ? { ok: true } : { ok: false, erro: r.erro, ocupado: r.ocupado }
     },
-    reenviarConfirmacoes(data: string): number {
-      const pendentes = get().consultas.filter((c) => c.data === data && c.status === 'aguardando')
+    /** Anota que o pedido de confirmação foi enviado ao paciente (pelo WhatsApp) agora. */
+    marcarConfirmacaoEnviada(id: ID) {
       const em = agoraISO()
-      set((s) => ({
-        ...s,
-        consultas: s.consultas.map((c) => (c.data === data && c.status === 'aguardando' ? { ...c, confirmacaoReenviadaEm: em } : c)),
-      }))
-      return pendentes.length
+      set((s) => ({ ...s, consultas: s.consultas.map((c) => (c.id === id ? { ...c, confirmacaoReenviadaEm: em } : c)) }))
     },
     adicionarEspera(nova: NovaEspera): Resultado {
       const s = get()

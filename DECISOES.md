@@ -214,3 +214,11 @@ Observações que não mudei:
 - O `CampoBusca` ganhou a opção `limparAoEscolher`, para adicionar vários serviços seguidos.
 
 **Fora do escopo:** cancelar/estornar venda, imprimir recibo, fechamento de caixa (sangria e conferência do dinheiro) e repasse automático aos dentistas.
+
+## Pedir confirmação no WhatsApp (06/12)
+
+- O antigo botão "Reenviar aos pendentes" só anotava a hora e mostrava um aviso; nenhuma mensagem saía. Como o sistema não tem servidor nem conta de WhatsApp Business, a forma real de enviar sem custo é o link oficial `wa.me`, que abre o WhatsApp (app ou web) com a mensagem pronta para a recepção só apertar enviar.
+- O botão virou "Pedir confirmação no WhatsApp" e abre um painel com cada paciente que ainda não confirmou: "Enviar no WhatsApp" (abre a conversa com a mensagem pronta), "Copiar" (para colar em outro lugar) e "Confirmou" (marca a consulta como confirmada quando o paciente responder).
+- A mensagem traz o primeiro nome, a clínica, o procedimento, o dentista, o dia e a hora, e o endereço e telefone da clínica. Dá para ver o texto antes, em "Ver mensagem".
+- Enviar ou copiar anota a hora do envio naquela consulta; o cartão mostra um ✓ ao lado de quem já recebeu e "X de Y já receberam a mensagem". A ação `reenviarConfirmacoes` foi trocada por `marcarConfirmacaoEnviada(id)`.
+- Envio automático para todos de uma vez exigiria a API paga do WhatsApp Business e um servidor; fica para a versão com back-end.

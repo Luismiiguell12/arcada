@@ -48,3 +48,24 @@
 .espera { flex-direction: row; align-items: center; justify-content: space-between; }
 
 .espera-adicionar { margin-top: var(--e3); width: 100%; justify-content: center; }
+
+.conf-enviada { display: inline-flex; margin-left: 4px; color: var(--menta-texto); vertical-align: middle; }
+
+/* ---------- Pedir confirmação (painel) ---------- */
+.env-ajuda { margin: 0 0 var(--e4); }
+.env-lista { display: flex; flex-direction: column; gap: var(--e3); }
+.env-item {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: var(--e3) var(--e4);
+  border: 1px solid var(--linha);
+  border-radius: var(--raio-md);
+  background: var(--branco);
+}
+.env-cab { display: flex; align-items: center; flex-wrap: wrap; gap: var(--e2); }
+.env-hora { color: var(--ambar-texto); font-weight: 600; }
+.env-mensagem summary { cursor: pointer; color: var(--texto-suave); }
+.env-mensagem p { margin: var(--e2) 0 0; padding: var(--e3); border-radius: var(--raio-sm); background: var(--esmalte); white-space: pre-line; }
+.env-acoes { margin-top: var(--e2); }
+.env-sem-telefone { color: var(--gengiva-texto); font-weight: 600; }

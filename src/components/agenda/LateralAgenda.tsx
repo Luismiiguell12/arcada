@@ -8,6 +8,7 @@ import { useNotificacao } from '../Notificacao'
 import type { ValoresIniciais } from './FormAgendar'
 import { FormEspera } from './FormEspera'
 import { Painel } from '../Painel'
+import { EnviarConfirmacoes } from './EnviarConfirmacoes'
 import './LateralAgenda.css'
 
 interface Props {
@@ -27,14 +28,15 @@ export function LateralAgenda({ dia, hoje, aoAgendarDaEspera }: Props) {
 }
 
 function Confirmacoes({ dia, hoje }: { dia: string; hoje: string }) {
-  const { state, acoes } = useStore()
-  const avisar = useNotificacao()
+  const { state } = useStore()
+  const [enviando, setEnviando] = useState(false)
   const doDia = state.consultas.filter((c) => c.data === dia && c.status !== 'cancelado')
   const confirmadas = doDia.filter((c) => c.status !== 'aguardando').length
   const pendentes = doDia.filter((c) => c.status === 'aguardando')
   const total = doDia.length
   const fracao = total ? confirmadas / total : 0
   const ultimoReenvio = pendentes.map((c) => c.confirmacaoReenviadaEm).filter(Boolean).sort().pop()
+  const jaEnviadas = pendentes.filter((c) => c.confirmacaoReenviadaEm).length
   const titulo = dia === hoje ? 'Confirmações de hoje' : `Confirmações de ${nomeDiaCurto(dia)}, ${formatarDataCurta(dia)}`
 
   return (
@@ -59,21 +61,28 @@ function Confirmacoes({ dia, hoje }: { dia: string; hoje: string }) {
           <ul className="conf-pendentes texto-pequeno">
             {pendentes.map((c) => {
               const pac = state.pacientes.find((p) => p.id === c.pacienteId)
-              return <li key={c.id}><span className="numero">{c.hora}</span> {pac?.nome}</li>
+              return (
+                <li key={c.id}>
+                  <span className="numero">{c.hora}</span> {pac?.nome}
+                  {c.confirmacaoReenviadaEm && <span className="conf-enviada" title={`Mensagem enviada às ${formatarHoraMomento(c.confirmacaoReenviadaEm)}`}><Icone nome="check" tamanho={12} /><span className="visualmente-oculto">mensagem enviada</span></span>}
+                </li>
+              )
             })}
           </ul>
           <button
             type="button"
             className="botao botao--bloco"
-            onClick={() => {
-              const n = acoes.reenviarConfirmacoes(dia)
-              avisar(`Confirmação reenviada para ${n} ${n === 1 ? 'paciente' : 'pacientes'}`)
-            }}
+            onClick={() => setEnviando(true)}
           >
             <Icone nome="enviar" tamanho={18} />
-            Reenviar aos pendentes
+            Pedir confirmação no WhatsApp
           </button>
-          {ultimoReenvio && <p className="texto-pequeno texto-suave conf-reenvio">Último reenvio às {formatarHoraMomento(ultimoReenvio)}</p>}
+          {ultimoReenvio && (
+            <p className="texto-pequeno texto-suave conf-reenvio">
+              {jaEnviadas} de {pendentes.length} já {jaEnviadas === 1 ? 'recebeu' : 'receberam'} a mensagem · último envio às {formatarHoraMomento(ultimoReenvio)}
+            </p>
+          )}
+          <EnviarConfirmacoes aberto={enviando} dia={dia} hoje={hoje} aoFechar={() => setEnviando(false)} />
         </>
       ) : (
         total > 0 && <p className="texto-pequeno texto-suave">Todos os pacientes confirmaram.</p>
