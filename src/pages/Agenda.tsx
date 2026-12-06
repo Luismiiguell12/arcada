@@ -53,6 +53,7 @@ export function Agenda() {
                 <button
                   type="button"
                   className={`semana-dia ${d === hoje ? 'semana-dia--hoje' : ''}`}
+                  data-soltar-dia={d}
                   aria-pressed={d === dia}
                   aria-label={`${formatarDataExtenso(d)}${d === hoje ? ' (hoje)' : ''}, ${qtd} consultas`}
                   onClick={() => irPara(d)}
@@ -106,7 +107,15 @@ export function Agenda() {
         <LateralAgenda dia={dia} hoje={hoje} aoAgendarDaEspera={(v) => setForm(v)} />
       </div>
 
-      <PainelConsulta consultaId={consultaAberta} hoje={hoje} aoFechar={() => setConsultaAberta(null)} />
+      <PainelConsulta
+        consultaId={consultaAberta}
+        hoje={hoje}
+        aoFechar={() => setConsultaAberta(null)}
+        aoRemarcar={(c) => {
+          setConsultaAberta(null)
+          setForm({ consultaId: c.id, pacienteId: c.pacienteId, dentistaId: c.dentistaId, procedimentoId: c.procedimentoId, data: c.data, hora: c.hora })
+        }}
+      />
       <FormAgendar
         aberto={form !== null}
         iniciais={form ?? { data: dia }}

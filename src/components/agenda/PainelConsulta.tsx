@@ -1,5 +1,6 @@
 import { Link } from 'react-router-dom'
-import type { StatusConsulta } from '../../data/types'
+import type { Consulta, StatusConsulta } from '../../data/types'
+import { podeRemarcar } from './GradeAgenda'
 import { useStore } from '../../data/store'
 import { faltasDoPaciente, STATUS_LABEL } from '../../data/regras'
 import { formatarDataExtenso, horaParaMin, idade, minParaHora } from '../../lib/datas'
@@ -21,9 +22,11 @@ interface Props {
   consultaId: string | null
   hoje: string
   aoFechar: () => void
+  /** Sem isso (ex.: tela Seu dia), o botão de remarcar não aparece. */
+  aoRemarcar?: (c: Consulta) => void
 }
 
-export function PainelConsulta({ consultaId, hoje, aoFechar }: Props) {
+export function PainelConsulta({ consultaId, hoje, aoFechar, aoRemarcar }: Props) {
   const { state, acoes } = useStore()
   const avisar = useNotificacao()
   const c = state.consultas.find((x) => x.id === consultaId)
@@ -102,6 +105,17 @@ export function PainelConsulta({ consultaId, hoje, aoFechar }: Props) {
               ))}
             </div>
           </section>
+
+          {aoRemarcar && podeRemarcar(c) && (
+            <section aria-labelledby="pc-remarcar">
+              <h3 id="pc-remarcar" className="pc-subtitulo">Remarcar</h3>
+              <button type="button" className="botao botao--bloco" onClick={() => aoRemarcar(c)}>
+                <Icone nome="relogio" tamanho={18} />
+                Mudar dia, hora ou dentista
+              </button>
+              <p className="texto-pequeno texto-suave pc-dica">Na agenda, você também pode arrastar o balão para outro horário, outro dentista ou outro dia da semana.</p>
+            </section>
+          )}
 
           <Link to={`/pacientes/${pac.id}`} className="botao botao--bloco">
             <Icone nome="orcamentos" tamanho={18} />

@@ -101,6 +101,36 @@ function criarAcoes(get: () => AppState, set: (fn: (s: AppState) => AppState) =>
     mudarStatusConsulta(id: ID, status: StatusConsulta) {
       set((s) => ({ ...s, consultas: s.consultas.map((c) => (c.id === id ? { ...c, status } : c)) }))
     },
+    /**
+     * Muda dia, hora, dentista ou procedimento de uma consulta, com as mesmas regras do agendamento.
+     * Se mudar o dia ou a hora de uma consulta confirmada, ela volta a "aguardando" (precisa confirmar de novo).
+     */
+    remarcarConsulta(id: ID, nova: Omit<NovaConsulta, 'pacienteId'>): Resultado & { anterior?: Consulta; pedeConfirmacao?: boolean } {
+      const s = get()
+      const atual = s.consultas.find((c) => c.id === id)
+      if (!atual) return { ok: false, erro: 'Consulta não encontrada.' }
+      if (atual.status !== 'aguardando' && atual.status !== 'confirmado') {
+        return { ok: false, erro: 'Só dá para remarcar consultas aguardando ou confirmadas.' }
+      }
+      const proc = s.procedimentos.find((p) => p.id === nova.procedimentoId)
+      if (!proc) return { ok: false, erro: 'Escolha um procedimento.' }
+      const alvo = { ...nova, duracao: proc.duracao }
+      const erro = validarAgendamento(s, alvo, id)
+      if (erro) return { ok: false, erro, ocupado: Boolean(encontrarConflito(s.consultas, alvo, id)) }
+      const mudouHorario = nova.data !== atual.data || nova.hora !== atual.hora
+      const pedeConfirmacao = mudouHorario && atual.status === 'confirmado'
+      const atualizada: Consulta = {
+        ...atual, ...nova, duracao: proc.duracao,
+        status: pedeConfirmacao ? 'aguardando' : atual.status,
+        confirmacaoReenviadaEm: mudouHorario ? undefined : atual.confirmacaoReenviadaEm,
+      }
+      set((st) => ({ ...st, consultas: st.consultas.map((c) => (c.id === id ? atualizada : c)) }))
+      return { ok: true, id, anterior: atual, pedeConfirmacao }
+    },
+    /** Desfaz uma remarcação devolvendo a consulta exatamente como estava. */
+    restaurarConsulta(anterior: Consulta) {
+      set((s) => ({ ...s, consultas: s.consultas.map((c) => (c.id === anterior.id ? anterior : c)) }))
+    },
     agendarConsulta(nova: NovaConsulta): Resultado {
       const r = agendar(get(), nova)
       if (r.ok && r.estado) {

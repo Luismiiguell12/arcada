@@ -26,3 +26,5 @@
 .pc-acoes .botao:last-child { grid-column: 1 / -1; }
 .pc-acoes .botao[aria-pressed='true'] { opacity: 1; background: var(--cinza-fundo); border-color: var(--linha-forte); border-style: dashed; color: var(--grafite); }
 .pc-acoes .botao[aria-pressed='true']::before { content: 'Atual: '; font-weight: 400; }
+
+.pc-dica { margin-top: 6px; }

@@ -25,3 +25,19 @@
 @media (max-width: 760px) {
   .notificacao-regiao { bottom: calc(var(--altura-barra-inferior) + var(--e4)); }
 }
+
+.notificacao--erro { background: var(--gengiva-texto); color: var(--branco); }
+
+.notificacao-acao {
+  pointer-events: auto;
+  margin-left: var(--e2);
+  min-height: 32px;
+  padding: 4px 12px;
+  border: 1px solid rgb(255 255 255 / 0.5);
+  border-radius: var(--raio-pilula);
+  background: transparent;
+  color: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+.notificacao-acao:hover { background: rgb(255 255 255 / 0.12); }

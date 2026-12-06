@@ -174,3 +174,13 @@ Observações que não mudei:
 - Trocado nas listas longas: paciente (Agendar, Lista de espera, Novo orçamento), procedimento (Agendar, Lista de espera, itens do orçamento) e dente (itens do orçamento, nova evolução no prontuário).
 - Ficaram como lista simples as escolhas curtas: dentista (4), hora, cobertura, origem do paciente e usuário atual.
 - No Agendar, quando o nome digitado não existe, a própria lista oferece "Cadastrar "nome" como paciente novo", que abre o cadastro com o nome preenchido.
+
+## Arrastar para remarcar (06/12)
+
+- Na grade da Agenda, os balões "Aguardando" e "Confirmado" podem ser arrastados: para cima/baixo muda a hora (de 30 em 30 min), para outra coluna muda o dentista, e soltar num dia da semana (barra de dias) muda o dia mantendo hora e dentista. Na cadeira, concluídas e faltas não se movem.
+- Enquanto arrasta, aparece uma prévia tracejada no lugar de destino (vermelha se ocupado ou fora do horário) e uma dica embaixo da tela. Esc cancela. Clicar sem arrastar continua abrindo o painel da consulta.
+- No celular, é preciso segurar o dedo no balão por ~0,35 s para começar a arrastar; mexer antes disso rola a tela normalmente.
+- Arrastar usa a mesma ação do formulário (`remarcarConsulta`), com as mesmas regras do agendamento (conflito, 8h às 18h). Pelo painel da consulta, "Mudar dia, hora ou dentista" abre o formulário de agendamento em modo "Remarcar consulta" (também serve para quem usa teclado).
+- Se mudar o dia ou a hora de uma consulta confirmada, ela volta para "Aguardando", porque o paciente precisa confirmar o novo horário. Trocar só o dentista mantém o status.
+- Todo remanejamento mostra um aviso com "Desfazer" (7 s), que devolve a consulta exatamente como estava.
+- Assim como no agendamento, não há bloqueio para datas passadas.

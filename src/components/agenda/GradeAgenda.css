@@ -140,3 +140,60 @@
   color: var(--gengiva-texto);
   background: var(--branco);
 }
+
+/* ---------- Arrastar para remarcar ---------- */
+.bloco--movel { cursor: grab; touch-action: manipulation; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+.grade--arrastando .bloco { pointer-events: none; }
+.bloco--origem { opacity: 0.35; outline: 2px dashed var(--grafite); outline-offset: -2px; }
+body.arrastando-consulta,
+body.arrastando-consulta * { cursor: grabbing !important; user-select: none; }
+
+.grade-previa {
+  position: absolute;
+  left: 4px;
+  right: 4px;
+  z-index: 3;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 5px 8px;
+  border: 2px dashed var(--grafite);
+  border-radius: var(--raio-sm);
+  background: rgb(215 237 228 / 0.85);
+  color: var(--menta-texto);
+  font-size: var(--t-xs);
+  pointer-events: none;
+}
+.grade-previa--erro {
+  border-color: var(--gengiva);
+  background: rgb(251 233 238 / 0.92);
+  color: var(--gengiva-texto);
+}
+
+.grade-cabecalho-coluna--alvo { background: var(--esmalte); box-shadow: inset 0 -2px 0 var(--grafite); }
+
+.arraste-dica {
+  position: fixed;
+  left: 50%;
+  bottom: var(--e5);
+  transform: translateX(-50%);
+  z-index: 90;
+  max-width: calc(100vw - 32px);
+  padding: var(--e2) var(--e4);
+  border-radius: var(--raio-pilula);
+  background: var(--grafite);
+  color: var(--esmalte);
+  font-size: var(--t-sm);
+  font-weight: 600;
+  pointer-events: none;
+  box-shadow: 0 8px 24px rgb(14 34 48 / 0.25);
+}
+.arraste-dica--erro { background: var(--gengiva-texto); color: var(--branco); }
+
+@media (max-width: 760px) {
+  .arraste-dica { bottom: calc(var(--altura-barra-inferior) + var(--e4)); }
+}
+
+/* Dias da semana viram alvo enquanto arrasta */
+body.arrastando-consulta [data-soltar-dia] { outline: 2px dashed var(--linha-forte); outline-offset: -3px; }
+body.arrastando-consulta [data-soltar-dia].semana-dia--alvo { outline-color: var(--grafite); background: var(--menta); }
